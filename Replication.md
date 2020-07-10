@@ -69,7 +69,7 @@ Data](https://github.com/wccarleton/hirecm/wiki/Replication_files/figure-markdow
 
 Using functions from the `clam` package, the simulated calendar dated
 event series needs to be turned into corresponding radiocarbon dates and
-then calibrated. We will use lapply to create a list of calibrated
+then calibrated. We will use `lapply()` to create a list of calibrated
 radiocarbon date densities evaluated at an annual resolution.
 
 *Get and Calibrate Radiocarbon Dates*
