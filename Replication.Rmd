@@ -41,12 +41,15 @@ event_counts$Count <- as.numeric(event_counts$Count)
 
 Before going on, we can plot the event-count series and make sure it's increasing with time as expected.
 
+![Simulated Event-Count Data](https://github.com/wccarleton/hirecm/wiki/Replication_files/figure-markdown_github/unnamed-chunk-1-1.png)
+
 ```{r include = FALSE}
 ggplot(data=event_counts) +
     geom_col(mapping=aes(y=Count,x=YBP),position="identity",alpha=0.8,colour=NA) +
     labs(y="Count",x="Year BP") +
+    xlim(c(start,end)) +
     theme_minimal() +
-    theme(text = element_text(family="Times", size=12)
+    theme(text = element_text(family="Times", size=12))
 ```
 
 ```

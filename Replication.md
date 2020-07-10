@@ -28,6 +28,8 @@ With the necessary parameters set, we can evaluate the montonic process and pass
 
 Before going on, we can plot the event-count series and make sure it's increasing with time as expected.
 
+![Simulated Event-Count Data](https://)
+
     sim_c14 <- t(sapply(simdates,calBP.14C))
     simc14sample <- sim_c14[sample(1:nrow(sim_c14),size=Ndates),]
     c14post <- lapply(1:Ndates,function(x)calibrate(simc14sample[x,1],simc14sample[x,2],graph=F)$calib)
