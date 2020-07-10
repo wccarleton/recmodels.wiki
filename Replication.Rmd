@@ -9,6 +9,7 @@ The code below replicates two of the analyses described in "[Evaluating Bayesian
 
 First, we need to load required R libraries.
 
+*Libraries*
 ```
 library(clam)
 library(nimble)
@@ -18,8 +19,9 @@ library(ggpubr)
 
 Then, we need to simulate some response data. For this demo, we will use a simple monotonic (exponential) increasing process. We will  pass that process to R's sample() function as the 'prob' argument. The idea is to use the function to weight the probability that a given date (year BP) will be randomly drawn from all of the possible dates in a predetermined range. These dates will then constitute the sample used in the rest of the analyses.
 
-Some parameters need to be chosen. For consistency, we can use the same settings here, but other options could be explored, obviously. The first parameter is the rate of increase for the monotonic function. In the paper that rate was labelled **B** and set at +/- 0.004. The next parameter is the length of the span of time for the response data, which was set at 1000 years. Then, a random start date was chosen---6000 BP.
+Some parameters need to be chosen. For consistency, we can use the same settings here, but other options could be explored, obviously. The first parameter is the rate of increase for the monotonic function. In the paper that rate was labelled $\beta$ and set at $\pm 0.004$. The next parameter is the length of the span of time for the response data, which was set at `1000` years. Then, a start date was chosen at random from between `40000` and `2000` BP. This range was used to keep the simulated data well away from the ends of the radiocarbon calibration curve.
 
+*Parameters*
 ```
 B <- 0.004
 span = 1000
@@ -30,6 +32,7 @@ end = 5000
 
 With the necessary parameters set, we can evaluate the montonic process and pass it to the sample() function in order to generate a random sample of dates (years BP). These dates are simulated event times, which we can then count per unit of time (years, in this case) in order to create count-based time-series for exploring REC models.
 
+*Simulate Calendar Dates*
 ```
 prob_fun <- exp(0:(span-1) * B)
 simdates <- sample(x=start:(end + 1),size=Ndates,replace=T,prob=prob_fun)
@@ -39,7 +42,7 @@ event_counts$YBP <- as.numeric(levels(event_counts$YBP))
 event_counts$Count <- as.numeric(event_counts$Count)
 ```
 
-Before going on, we can plot the event-count series and make sure it's increasing with time as expected.
+Before going on, we can plot the event-count series and make sure it's increasing with time as expected:
 
 ![Simulated Event-Count Data](https://github.com/wccarleton/hirecm/wiki/Replication_files/figure-markdown_github/unnamed-chunk-1-1.png)
 
@@ -51,9 +54,16 @@ ggplot(data=event_counts) +
     theme_minimal() +
     theme(text = element_text(family="Times", size=12))
 ```
+Using functions from the `clam` package, the simulated calendar dated event series needs to be turned into corresponding radiocarbon dates and then calibrated. We will use lapply to create a list of calibrated radiocarbon date densities evaluated at an annual resolution.
 
+*Get and Calibrate Radiocarbon Dates*
 ```
-sim_c14 <- t(sapply(simdates,calBP.14C))
-simc14sample <- sim_c14[sample(1:nrow(sim_c14),size=Ndates),]
-c14post <- lapply(1:Ndates,function(x)calibrate(simc14sample[x,1],simc14sample[x,2],graph=F)$calib)
+simc14 <- t(sapply(simdates,calBP.14C))
+c14post <- lapply(1:Ndates,function(x)calibrate(simc14[x,1],simc14[x,2],graph=F)$calib)
+```
+
+The first of these densities (calibrated radiocarbon dates) looks like this:
+
+```{r include = FALSE}
+head(c14post[[1]])
 ```
