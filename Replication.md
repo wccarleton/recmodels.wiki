@@ -28,7 +28,7 @@ With the necessary parameters set, we can evaluate the montonic process and pass
 
 Before going on, we can plot the event-count series and make sure it's increasing with time as expected.
 
-![Simulated Event-Count Data](https://)
+![Simulated Event-Count Data](https://github.com/wccarleton/hirecm/wiki/Replication_files/figure-markdown_github/unnamed-chunk-1-1.png)
 
     sim_c14 <- t(sapply(simdates,calBP.14C))
     simc14sample <- sim_c14[sample(1:nrow(sim_c14),size=Ndates),]
