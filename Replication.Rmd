@@ -64,6 +64,6 @@ c14post <- lapply(1:Ndates,function(x)calibrate(simc14[x,1],simc14[x,2],graph=F)
 
 The first of these densities (calibrated radiocarbon dates) looks like this:
 
-```{r include=FALSE, eval=TRUE}
+```{r eval=TRUE}
 head(c14post[[1]])
 ```

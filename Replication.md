@@ -79,3 +79,15 @@ radiocarbon date densities evaluated at an annual resolution.
 
 The first of these densities (calibrated radiocarbon dates) looks like
 this:
+
+``` r
+head(c14post[[1]])
+```
+
+    ##      [,1]         [,2]
+    ## [1,] 4866 5.207306e-06
+    ## [2,] 4867 9.981655e-06
+    ## [3,] 4868 1.475600e-05
+    ## [4,] 4869 1.953035e-05
+    ## [5,] 4870 2.430470e-05
+    ## [6,] 4871 9.169947e-05
