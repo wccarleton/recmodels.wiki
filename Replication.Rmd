@@ -235,7 +235,7 @@ Now we can pass the `c14post` list to this function in order to create a matrix 
 
 ```{r}
 c14_matrix <- calSampleApprox(c14post,sample_date_range[1],sample_date_range[2],resolution)
-head(c14_matrix)
+head(c14_matrix[,1:10])
 ```
 
 Then, we will build a data-frame to contain the RECE where each row corresponds to a single year in the grid and each column is going to be a single probable event-count sequence.
@@ -259,5 +259,5 @@ for(a in 1:1000){
 Once this loop completes, the variable `rece_sample` contains the RECE matrix:
 
 ```{r}
-head(rece_sample)
+head(rece_sample[,1:10])
 ```
