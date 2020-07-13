@@ -57,11 +57,9 @@ Nimble Model
 
 As desceribed in the paper, the proposed model is based on a Negative-Binomial regression. That core model has the following form:
 
-$\\begin{align\*}  y\_n & \\sim NB(e^{r},p\_n), \\\\  r & = \\beta\_0 + \\beta x\_n. \\end{align\*}$
-
 ![Short Model](https://github.com/wccarleton/hirecm/wiki/Assets/latext_math_rec.svg)
 
-The parameter *r* in the second equation is the regression function and we are trying to estimate *β*, which we set above to ±0.004. To estimate the model's parameters, we will use the R package `Nimble`---a package for writing Bayesian models and estimating their parameters with MCMC. I suggest you read through the documentation on that project's website since this document is not intended to be a tutorial.
+The parameter *r* in the second equation is the regression function and we are trying to estimate *β*, which we set above to ±0.004. To estimate the model's parameters, we will use the R package [Nimble](https://r-nimble.org/)---a package for writing Bayesian models and estimating their parameters with MCMC. I suggest you read through the documentation on that project's website since this is not intended to be a tutorial.
 
 First, we need to set up the `Nimble` model.
 
@@ -78,7 +76,7 @@ nbCode <- nimbleCode({
 })
 ```
 
-Nimble is an excellent tool, but it takes some getting used to because it requires inputs that can be very un-R-like. The code block above is used to establish `nodes` in a directed acyclic graph structure that will be used in an MCMC simulation. The declarations each create a node and the ∼ symbol indicates stochastic nodes while the `<-` function indicates a deterministic node. Any variable, like `X` or `N`, that hasn't been declared will have to be passed into the `Nimble` functions before the MCMC is run.
+Nimble is an excellent tool, but it takes some getting used to because it requires inputs that can be very un-R-like. The code block above is used to establish `nodes` in a directed acyclic graph structure that will be used in an MCMC simulation. The declarations each create a node and the ∼ function assigns stochastic nodes while the `<-` function assigns deterministic ones. Any variable, like `X` or `N` above, that hasn't been declared will have to be passed into the `Nimble` functions before the MCMC is run.
 
 The loop in the code block is repeatedly assinging distributions---like the uniform (`dunif`) and Negative-Binomial (`dnegbin`)---to nodes in the graph. As you can see, the model (graph) will have one `B0` node, one `B` node, n `lambda` nodes, n `p` nodes, and so on. At this point, nothing has happened other than defining nodes and establishing the structure of the graph. The `Y` nodes will contain data (event counts), while all other stochastic nodes will be repeatedly resampled during the MCMC. The only deterministic node will also have its value changed throughout the simulation, of course, as the values for `B0` and `B` are randomly sampled. The `y` nodes were included because we want to look at the posterior predictive distribution---these allow us to estimate Bayesian credible intervals for the regression function.
 
