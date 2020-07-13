@@ -57,10 +57,7 @@ Nimble Model
 
 As desceribed in the paper, the proposed model is based on a Negative-Binomial regression. That core model has the following form:
 
-$$ \\begin{align}
-    y\_n & \\sim NB(e^{r},p\_n), \\label{eq:nb\_reg} \\\\
-    r & = \\beta\_0 + \\beta x\_n.
-\\end{align} $$
+$\\begin{aligned}  y\_n & \\sim NB(e^{r},p\_n), \\\\  r & = \\beta\_0 + \\beta x\_n. \\end{aligned}$
 
 The parameter *r* in the second equation is the regression function and we are trying to estimate *β*, which we set above to ±0.004. To estimate the model's parameters, we will use the R package `Nimble`---a package for writing Bayesian models and estimating their parameters with MCMC. I suggest you read through the documentation on that project's website since this document is not intended to be a tutorial.
 
@@ -148,7 +145,7 @@ nbModel_conf <- configureMCMC(nbModel)
     ## posterior_predictive sampler (499)
     ##   - y[]  (499 elements)
 
-In particular, we want to add a set of MCMC monitors (these will store MCMC chains for the relevant variables):
+In particular, we want to add a set of MCMC monitors for the `y` variable, which will allow us to estimate predictive error (posterior credible intervals) for the regression model. Other variables in the model specificaiton are monitored by default, but which variables are monitored and output after the model has run can be changed (see the [Nimble](https://r-nimble.org/documentation-2) documentation).
 
 ``` r
 nbModel_conf$addMonitors2(c("y"))
@@ -191,6 +188,32 @@ Lastly, we run the MCMC and store the MCMC chains (monitored variables) as a mat
 
     samples <- runMCMC(C_nbModelMCMC, niter=niter)
 
+After a long wait for the simulation to finish, the variable `samples` will be a list. The list contains two elemenets, each of which are a matrix with MCMC chains in them. The columns of the matrix contain the monitored model variables and the rows contain values of the simulation for each iteration. Given the specification set out above, the first list element of `samples` (`samples$samples`) contains the matrix of MCMC chains for the variables `B0`, `B`, and `p`, while the second element (`samples$samples2`) contains the matrix of MCMC chains for the variable `y`.
+
+``` r
+head(samples$samples[,c(1,2)])
+```
+
+    ##                  B          B0
+    ## [1,]  7.432428e-06 -0.04020545
+    ## [2,] -6.815916e-05 -0.35022527
+    ## [3,]  2.852536e-04 -0.75309012
+    ## [4,]  3.512048e-04 -0.70479036
+    ## [5,]  5.139019e-04 -0.68149083
+    ## [6,]  7.353582e-04 -0.80413012
+
+``` r
+head(samples$samples2[,c(1,2)])
+```
+
+    ##      y[1] y[2]
+    ## [1,]    0    2
+    ## [2,]    0    0
+    ## [3,]    0    0
+    ## [4,]    1    1
+    ## [5,]    0    2
+    ## [6,]    0    4
+
 2: Radiocarbon-dated Event-Count Model
 ======================================
 
@@ -231,4 +254,4 @@ head(c14post[[1]])
     ## [5,] 5041 1.468563e-05
     ## [6,] 5042 2.672684e-05
 
-The first column in the *h**e**a**d* above is the year BP and the second is the density of the relevant calibrated radiocarbon date. There are going to be 1000 of these 2-column matrices in the `c14post` list corresponding to the 1000 dates we reandomly generated.
+The first column in the data-frame head above is the year BP and the second is the density of the relevant calibrated radiocarbon date. There are going to be 1000 of these 2-column matrices in the `c14post` list corresponding to the 1000 dates we randomly generated.
