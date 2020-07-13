@@ -7,10 +7,10 @@ output:
 
 The code below replicates two of the analyses described in "[Evaluating Bayesian Radiocarbon-dated Event-Count [REC] Models for the study of long-term human and environmental processes](https://osf.io/preprints/socarxiv/mvt3b/)." The first analysis involves reponse data (event-counts based on randomly generated dates in years BP) that have no chronological error while the second involves a full multi-level model for the same data with chronological uncertainty. All other analyses described in the paper just referenced can be run using the same general process.
 
-##1: No Chronological Error
+## 1: No Chronological Error
 In this section, we run a simple Bayesian Negative-Binomial model that does not account for chronological uncertainty. The objective is to ensure the model proposed in the paper can be used to correctly estimate a target parameter when there is no chronological uncertainty in the response data.
 
-#R Requirements
+# R Requirements
 First, we need to load required R libraries.
 
 *Libraries*
@@ -20,7 +20,7 @@ library(ggplot2)
 library(ggpubr)
 ```
 
-#Simulate Data
+# Simulate Data
 Then, we need to simulate some response data. For this demo, we will use a simple monotonic (exponential) increasing process. We will  pass that process to R's `sample()` function as the 'prob' argument. The idea is to use the function to weight the probability that a given date (year BP) will be randomly drawn from all of the possible dates in a predetermined range. These dates will then constitute the sample used in the rest of the analyses.
 
 Some parameters need to be chosen. For consistency, we can use the same settings here, but other options could be explored, obviously. The first parameter is the rate of increase for the monotonic function. In the paper that rate was labelled $\beta$ and set at $\pm 0.004$---of course, in R the Greek letter wasn't used; it's just $B$ in the code below. The next parameter is the length of the span of time for the response data, which was set at $1000$ years. Then, a start date was chosen at random from between $40000$ and $2000$ BP. This range was used to keep the simulated data well away from the ends of the radiocarbon calibration curve. The start date used in the paper was $6000$ BP, which meant the end was $5001$ BP. The last parameter is the number of dates to sample, which was set at $1000$.
@@ -59,13 +59,13 @@ ggplot(data=event_counts) +
     theme(text = element_text(family="Times", size=12))
 ```
 
-#Nimble Model
+# Nimble Model
 As desceribed in the paper, the proposed model is based on a Negative-Binomial regression. That core model has the following form:
 
-$$\begin{align}
+$$ \begin{align}
     y_n & \sim NB(e^{r},p_n), \label{eq:nb_reg} \\
     r & = \beta_0 + \beta x_n.
-\end{align}$$
+\end{align} $$
 
 The parameter $r$ in the second equation is the regression function and we are trying to estimate $\beta$, which we set above to $\pm 0.004$. To estimate the model's parameters, we will use the R package `Nimble`---a package for writing Bayesian models and estimating their parameters with MCMC. I suggest you read through the documentation on that project's website since this document is not intended to be a tutorial.
 
@@ -134,7 +134,7 @@ In particular, we want to add a set of MCMC monitors (these will store MCMC chai
 nbModel_conf$addMonitors2(c("y"))
 ```
 
-We also want to change the samplers in the MCMC. Is has been found that using a more advanced sampler is better for models that have parameters that are correlated. This is generally going to be the case in many regression models because the terms in the regression can potentially trade off to get similar results (a bigger intercept can compensate for a smaller covariate regression coefficient). Correlated parameters can lead to really inefficient sampling and for some models this can mean the MCMC never seems to converge on stable posterior estimates. So, it's a good idea to group paramters that are likely to be correlated. `Nimble` would do this automatically with some parameters (like regression coefficients including an intercept term) if they have been declared in a certain way. In this code, however, we declared regression parameters above individually and have to group them manually. The `Nimble` team have found that an adaptive factor slice sampler can drastically improve sampling for correlated parameters, so we will use it here. (Note that the samplers for relevant parameters have to be removed first because `Nimble` automatically sets up samplers when the MCMC is configured)
+We also want to change the samplers in the MCMC. It has been found that using a more advanced sampler is better for models that have parameters that are correlated. This is generally going to be the case in many regression models because the terms in the regression can potentially trade off to get similar results (a bigger intercept can compensate for a smaller covariate regression coefficient). Correlated parameters can lead to really inefficient sampling and for some models this can mean the MCMC never seems to converge on stable posterior estimates. So, it's a good idea to group paramters that are likely to be correlated. `Nimble` would do this automatically with some parameters (like regression coefficients including an intercept term) if they have been declared in a certain way. In this code, however, we declared regression parameters above individually and have to group them manually. The `Nimble` team have found that an adaptive factor slice sampler can drastically improve sampling for correlated parameters, so we will use it here. (Note that the samplers for relevant parameters have to be removed first because `Nimble` automatically sets up samplers when the MCMC is configured)
 
 ```
 nbModel_conf$removeSamplers(c("B","B0"))
@@ -160,10 +160,10 @@ Lastly, we run the MCMC and store the MCMC chains (monitored variables) as a mat
 samples <- runMCMC(C_nbModelMCMC, niter=niter)
 ```
 
-##2: Radiocarbon-darted Event-Count Model
+## 2: Radiocarbon-darted Event-Count Model
 In this section, we introduce chronological uncertainty by turning the calendar dated count series simulated in the previous section into a set of radiocarbon dates and calibrate those dates as would be done in practice.
 
-#R Requirements
+# R Requirements
 Again, we need to load required R libraries.
 
 *Libraries*
