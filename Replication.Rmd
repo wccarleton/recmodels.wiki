@@ -252,7 +252,7 @@ for(a in 1:1000){
     count_sample <- apply(c14_matrix,2,function(x)sample(Dates,size=1,prob=x))
     count_df <- as.data.frame(table(count_sample))
     names(count_df) <- c("Date","Count")
-    rece_sample <- merge(rects_sample,count_df,by="Date",all=T)
+    rece_sample <- merge(rece_sample,count_df,by="Date",all=T)
 }
 ```
 
