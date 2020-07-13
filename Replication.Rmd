@@ -168,10 +168,16 @@ head(samples$samples2[,c(1,2)])
 ```
 
 # 2: Radiocarbon-dated Event-Count Model
-In this section, we introduce chronological uncertainty by turning the calendar dated count series simulated in the previous section into a set of radiocarbon dates and calibrate those dates as would be done in practice.
+Up to this point, the model is just a variant of Bayesian Negative-Binomial (NB) regression with parameters estimated by MCMC simulation. The only novelty is that the `p` parameter is allowed to vary for every observation in the event-count sequence---which may, in fact, not be that novel in other domains (I haven't looked deeply into it outside of palaeo science). The point is to then add a level to this model that allows us to account for chronological uncertainty in event times. So, in this section, we introduce chronological uncertainty by 1) extending the regression model, 2) turning the calendar dated count series into a set of calibrated radiocarbon dates, 3) building an ensemble of probable of event-count sequences to use in the extended model, 3) and building the corresponding `Nimble` model.
+
+First, we adjust the NB-regression model by adding a level to it---essentially, just creating probability models for the regression coefficients. The new model is then structured as follows:
+
+![Short Model](https://github.com/wccarleton/hirecm/wiki/Assets/latext_math_rec.svg)
+
+As you can see, the model now has two levels. At the top level (bottom few equations) there are probability models describing the distributions of hyperpriors. These hyperpriors are the regression parameters we want to estimate while accounting for chronological uncertainty in individual event times. The lower level (top few equations) contains regression models for each of `j` probable event-count sequences. These sequences will come from the RECE, but we first have to turn the sample of dates created in the first section above into calibrated radiocarbon dates.
 
 ## R Requirements
-Again, we need to load required R libraries.
+Again, we need to make sure we have loaded the required R libraries.
 
 *Libraries*
 ```{r}
@@ -181,7 +187,7 @@ library(ggplot2)
 library(ggpubr)
 ```
 
-Using functions from the `clam` package, the simulated calendar dated event series created in the first section above needs to be turned into corresponding radiocarbon dates and then calibrated. We will use `lapply()` to create a list of calibrated radiocarbon date densities evaluated at an annual resolution.
+Using functions from the `clam` package, the simulated calendar dated event series created in the first section can be turned into corresponding radiocarbon dates and then calibrated. We will use `lapply()` to create a list of calibrated radiocarbon date densities evaluated at an annual resolution. The function `calBP.14C` takes a calendar date (i.e., and event time with no chronological uncertainty measured in real calendar years) and returns a date in radiocarbon years with an uncertainty value---it's a normally distributed measurement. The `calibrate` function then takes a radiocarbon date (mean and error) and returns the corresponding calibrated date density sampled annually (the function comes with many optional parameters and interested readers should see the [Clam](http://www.chrono.qub.ac.uk/blaauw/clam.html) manual).
 
 *Get and Calibrate Radiocarbon Dates*
 ```
@@ -199,20 +205,20 @@ The first of these densities (calibrated radiocarbon dates) looks like this:
 ```{r}
 head(c14post[[1]])
 ```
-The first column in the data-frame head above is the year BP and the second is the density of the relevant calibrated radiocarbon date. There are going to be $1000$ of these 2-column matrices in the `c14post` list corresponding to the $1000$ dates we randomly generated.
+The first column in the data-frame above is the year BP and the second is the density of the relevant calibrated radiocarbon date---a higher density indicates a more likely year for the given event. There are going to be $1000$ of these 2-column matrices in the `c14post` list corresponding to the $1000$ dates we randomly generated.
 
 *Build a RECE*
-Next we need to use the list of calibrated radiocarbon dates to produce a Radiocarbon-dated Event Count Ensemble (RECE). The basic idea is to sample the radiocarbon dates in proportion to the calibrated date densities and then construct a count-sequence based on the sampled dates. This sampling process will be repeated some number of times to create an ensemble of probable count sequnces that reflects our uncertainty about the timing of the individual events. In the following example, we'll create a RECE with $1000$ probable sequences and store it in a matrix. To make things simpler and comparable, the individual dates all need to be sampled onto the same temporal sequence (1-dimenional grid).
+Next we need to use the list of calibrated radiocarbon dates to produce the RECE. The basic idea is to sample the radiocarbon dates (i.e., select at random a year) in proportion to the level of the relevant calibrated date densities and then construct a count-sequence based on the sampled dates. This sampling process will be repeated some number of times to create an ensemble of probable count sequnces that reflects our uncertainty about the timing of the individual events. In the following example, we'll create a RECE with $1000$ probable sequences and store it in a matrix. To make things simpler, the individual dates all need to be sampled onto the same temporal sequence (1-dimenional temporal grid).
 
-So, first we establish the grid. To do this, we need to define the interval of time the grid will cover and its temporal resolution. The dates in the `c14post` list have an annual resolution and we can easily determine the maximum temporal span of all the dates:
+To create the grid this, we need to define the interval of time that the grid will cover and the grid's temporal resolution. The dates in the `c14post` list have an annual resolution and we can determine the maximum temporal span of all the dates with R's `range` function nested inside a vectorized loop with another `range` function applied to the final list of ranges:
 
 ```{r}
 resolution <- 1
-sample_date_range <- range(unlist(lapply(c14post[1:ndates],function(x)range(x[,1]))))
+sample_date_range <- range(unlist(lapply(c14post,function(x)range(x[,1]))))
 sample_date_range
 ```
 
-It will be easier to produce the random samples of event times if we create a matrix of calibrated radiocarbon date densities aligned onto the same temporal grid. For this I created a an approximation function that could conceivably resample (interpolate) any radiocarbon date density onto any grid, but in these examples (and those in the paper) the resolution of the grid (and the RECE) are the same as the resolution of the calibrated dates (i.e., annual).
+It will be easier to produce the random samples of event times if we create a matrix of calibrated radiocarbon date densities aligned onto the grid. For this I created an approximation function that could conceivably resample (interpolate) any radiocarbon date density onto any grid, but in these examples (and those in the paper) the resolution of the grid (and the RECE) are the same as the resolution of the calibrated dates (i.e., annual).
 
 ```{r}
 calSampleApprox <- function(x,t1,t2,r){
@@ -232,20 +238,26 @@ c14_matrix <- calSampleApprox(c14post,sample_date_range[1],sample_date_range[2],
 head(c14_matrix)
 ```
 
-Then, we will build a data-frame to contain the RECE where each row corresponds to a single year in the `sample_date_range` grid and each column is going to be a single probable event-count sequence.
+Then, we will build a data-frame to contain the RECE where each row corresponds to a single year in the grid and each column is going to be a single probable event-count sequence.
 
 ```{r}
 Dates <- seq(sample_date_range[1],sample_date_range[2],resolution)
-rects_sample <- data.frame(Date=Dates)
+rece_sample <- data.frame(Date=Dates)
 ```
 
-Finally, we iterate through a loop to build the RECE. Each iteration, we will sample each event in the `c14_matrix` exactly once. The sampling is random and weighted by the calibrated date density---so more likely event dates will be sampled more frequently. Then, for each sample of event dates, we count the number of events occurring in each of the `sample_date_range` grid bins (i.e., every year between the earliest and latest dates covered by all of the calibrated distributions).
+Finally, we iterate through a loop to build the RECE. Each iteration, we will sample each event in the `c14_matrix` exactly once. The sampling is random and weighted by the calibrated date density---so more likely event dates will be sampled more frequently. Then, for each sample of event dates, we count the number of events occurring in each of the grid bins (i.e., every year between the earliest and latest dates covered by all of the calibrated distributions).
 
 ```{r}
 for(a in 1:1000){
     count_sample <- apply(c14_matrix,2,function(x)sample(Dates,size=1,prob=x))
     count_df <- as.data.frame(table(count_sample))
     names(count_df) <- c("Date","Count")
-    rects_sample <- merge(rects_sample,count_df,by="Date",all=T)
+    rece_sample <- merge(rects_sample,count_df,by="Date",all=T)
 }
+```
+
+Once this loop completes, the variable `rece_sample` contains the RECE matrix:
+
+```{r}
+head(rece_sample)
 ```
