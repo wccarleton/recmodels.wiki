@@ -160,7 +160,7 @@ Lastly, we run the MCMC and store the MCMC chains (monitored variables) as a mat
 samples <- runMCMC(C_nbModelMCMC, niter=niter)
 ```
 
-# 2: Radiocarbon-darted Event-Count Model
+# 2: Radiocarbon-dated Event-Count Model
 In this section, we introduce chronological uncertainty by turning the calendar dated count series simulated in the previous section into a set of radiocarbon dates and calibrate those dates as would be done in practice.
 
 ## R Requirements
