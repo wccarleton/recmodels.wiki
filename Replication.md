@@ -59,7 +59,7 @@ As desceribed in the paper, the proposed model is based on a Negative-Binomial r
 
 $\\begin{align\*}  y\_n & \\sim NB(e^{r},p\_n), \\\\  r & = \\beta\_0 + \\beta x\_n. \\end{align\*}$
 
-![Short Model](https://github.com/wccarleton/hirecm/wiki/Assets/latex_math_rec.svg)
+![Short Model](https://github.com/wccarleton/hirecm/wiki/Assets/latext_math_rec.svg)
 
 The parameter *r* in the second equation is the regression function and we are trying to estimate *β*, which we set above to ±0.004. To estimate the model's parameters, we will use the R package `Nimble`---a package for writing Bayesian models and estimating their parameters with MCMC. I suggest you read through the documentation on that project's website since this document is not intended to be a tutorial.
 
