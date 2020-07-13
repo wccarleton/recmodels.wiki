@@ -14,7 +14,7 @@ In this section, we run a simple Bayesian Negative-Binomial model that does not 
 First, we need to load required R libraries.
 
 *Libraries*
-```
+```{r}
 library(nimble)
 library(ggplot2)
 library(ggpubr)
@@ -26,7 +26,7 @@ Then, we need to simulate some response data. For this demo, we will use a simpl
 Some parameters need to be chosen. For consistency, we can use the same settings here, but other options could be explored, obviously. The first parameter is the rate of increase for the monotonic function. In the paper that rate was labelled $\beta$ and set at $\pm 0.004$---of course, in R the Greek letter wasn't used; it's just $B$ in the code below. The next parameter is the length of the span of time for the response data, which was set at $1000$ years. Then, a start date was chosen at random from between $40000$ and $2000$ BP. This range was used to keep the simulated data well away from the ends of the radiocarbon calibration curve. The start date used in the paper was $6000$ BP, which meant the end was $5001$ BP. The last parameter is the number of dates to sample, which was set at $1000$.
 
 *Parameters*
-```
+```{r}
 B <- 0.004
 span = 1000
 Ndates = 1000
@@ -37,7 +37,7 @@ end = 5001
 With the necessary parameters set, we can evaluate the montonic process and pass it to the `sample()` function in order to generate a random sample of dates (years BP). These dates are simulated event times, which we can then count per unit of time (years, in this case) in order to create count-based time-series for exploring REC models.
 
 *Simulate Calendar Dates*
-```
+```{r}
 prob_fun <- exp(0:(span-1) * B)
 simdates <- sample(x=start:end,size=Ndates,replace=T,prob=prob_fun)
 event_counts <- as.data.frame(table(simdates))
@@ -48,9 +48,7 @@ event_counts$Count <- as.numeric(event_counts$Count)
 
 Before going on, we can plot the event-count series and make sure it's increasing with time as expected:
 
-![Simulated Event-Count Data](https://github.com/wccarleton/hirecm/wiki/Replication_files/figure-markdown_github/unnamed-chunk-1-1.png)
-
-```{r include = FALSE}
+```{r label="EventCountPlot",include = FALSE}
 ggplot(data=event_counts) +
     geom_col(mapping=aes(y=Count,x=YBP),position="identity",alpha=0.8,colour=NA) +
     labs(y="Count",x="Year BP") +
@@ -58,6 +56,8 @@ ggplot(data=event_counts) +
     theme_minimal() +
     theme(text = element_text(family="Times", size=12))
 ```
+
+![Simulated Event-Count Data](https://github.com/wccarleton/hirecm/wiki/Replication_files/figure-markdown_github/EventCountPlot-1.png)
 
 # Nimble Model
 As desceribed in the paper, the proposed model is based on a Negative-Binomial regression. That core model has the following form:
@@ -71,7 +71,7 @@ The parameter $r$ in the second equation is the regression function and we are t
 
 First, we need to set up the `Nimble` model.
 
-```
+```{r}
 nbCode <- nimbleCode({
    B0 ~ dnorm(mean=0,sd=100)
    B ~ dnorm(mean=0,sd=100)
@@ -90,7 +90,7 @@ The loop in the code block is repeatedly assinging distributions---like the unif
 
 Now we can set some variables that `Nimble` will use:
 
-```
+```{r}
 Y <- rev(event_counts$Count)
 X <- 0:(span - 1)
 N <- length(Y)
@@ -101,7 +101,7 @@ The rest of this code is setting parameters to be passed to `Nimble` in order to
 
 This block creates a nimble model object:
 
-```
+```{r}
 nbData <- list(Y=Y,
                 X=X)
 
@@ -118,39 +118,39 @@ nbModel <- nimbleModel(code=nbCode,
 
 This line then compiles the `Nimble` model (remember it's essentially a graph) to C++ code. Doing this massively accelerates the runtime.
 
-```
+```{r}
 C_nbModel <- compileNimble(nbModel, showCompilerOutput = FALSE)
 ```
 
 Next, we configure the MCMC provided by `Nimble`:
 
-```
+```{r}
 nbModel_conf <- configureMCMC(nbModel)
 ```
 
 In particular, we want to add a set of MCMC monitors (these will store MCMC chains for the relevant variables):
 
-```
+```{r}
 nbModel_conf$addMonitors2(c("y"))
 ```
 
 We also want to change the samplers in the MCMC. It has been found that using a more advanced sampler is better for models that have parameters that are correlated. This is generally going to be the case in many regression models because the terms in the regression can potentially trade off to get similar results (a bigger intercept can compensate for a smaller covariate regression coefficient). Correlated parameters can lead to really inefficient sampling and for some models this can mean the MCMC never seems to converge on stable posterior estimates. So, it's a good idea to group paramters that are likely to be correlated. `Nimble` would do this automatically with some parameters (like regression coefficients including an intercept term) if they have been declared in a certain way. In this code, however, we declared regression parameters above individually and have to group them manually. The `Nimble` team have found that an adaptive factor slice sampler can drastically improve sampling for correlated parameters, so we will use it here. (Note that the samplers for relevant parameters have to be removed first because `Nimble` automatically sets up samplers when the MCMC is configured)
 
-```
+```{r}
 nbModel_conf$removeSamplers(c("B","B0"))
 nbModel_conf$addSampler(target=c("B","B0"),type="AF_slice")
 ```
 
 Now we build the MCMC and compile it to C++ code as well:
 
-```
+```{r}
 nbModelMCMC <- buildMCMC(nbModel_conf,thin=1,enableWAIC = TRUE)
 C_nbModelMCMC <- compileNimble(nbModelMCMC,project=nbModel)
 ```
 
 Then, we set the number of iterations and the random seed (to make the output reproducible):
 
-```
+```{r}
 niter=200000
 set.seed(1)
 ```
@@ -167,7 +167,7 @@ In this section, we introduce chronological uncertainty by turning the calendar 
 Again, we need to load required R libraries.
 
 *Libraries*
-```
+```{r}
 library(clam)
 library(nimble)
 library(ggplot2)
@@ -177,7 +177,7 @@ library(ggpubr)
 Using functions from the `clam` package, the simulated calendar dated event series needs to be turned into corresponding radiocarbon dates and then calibrated. We will use `lapply()` to create a list of calibrated radiocarbon date densities evaluated at an annual resolution.
 
 *Get and Calibrate Radiocarbon Dates*
-```
+```{r}
 simc14 <- t(sapply(simdates,calBP.14C))
 c14post <- lapply(1:Ndates,function(x)calibrate(simc14[x,1],simc14[x,2],graph=F)$calib)
 ```
