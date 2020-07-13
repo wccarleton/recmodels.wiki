@@ -81,7 +81,7 @@ nbCode <- nimbleCode({
 })
 ```
 
-Nimble is an excellent tool, but it takes some getting used to because it requires inputs that can be very un-R-like. The code block above is used to establish `nodes` in a directed acyclic graph structure that will be used in an MCMC simulation. The declarations each create a node and the $\sim$ function assigns stochastic nodes while the `<-` function assigns deterministic ones. Any variable, like `X` or `N` above, that hasn't been declared will have to be passed into the `Nimble` functions before the MCMC is run.
+Nimble is an excellent tool, but it takes some getting used to because it requires inputs that can be very un-R-like. The code block above is used to establish `nodes` in a directed acyclic graph structure that will be used in an MCMC simulation. The declarations each create a node and the `~` function assigns stochastic nodes while the `<-` function assigns deterministic ones. Any variable, like `X` or `N` above, that hasn't been declared will have to be passed into the `Nimble` functions before the MCMC is run.
 
 The loop in the code block is repeatedly assigning distributions---like the uniform (`dunif`) and Negative-Binomial (`dnegbin`)---to nodes in the graph. As you can see, the model (graph) will have one `B0` node, one `B` node, n `lambda` nodes, n `p` nodes, and so on all corresponding to the mathematical specification of the model given earlier. At this point, nothing has happened other than defining nodes and establishing the structure of the graph. The `Y` nodes will contain data (event counts), while all other stochastic nodes will be repeatedly resampled during the MCMC. The only deterministic node will also have its value changed throughout the simulation, of course, as the values for `B0` and `B` are randomly sampled. The `y` nodes were included because we want to look at the posterior predictive distribution---these allow us to estimate Bayesian credible intervals for the regression function.
 
@@ -181,7 +181,7 @@ library(ggplot2)
 library(ggpubr)
 ```
 
-Using functions from the `clam` package, the simulated calendar dated event series needs to be turned into corresponding radiocarbon dates and then calibrated. We will use `lapply()` to create a list of calibrated radiocarbon date densities evaluated at an annual resolution.
+Using functions from the `clam` package, the simulated calendar dated event series created in the first section above needs to be turned into corresponding radiocarbon dates and then calibrated. We will use `lapply()` to create a list of calibrated radiocarbon date densities evaluated at an annual resolution.
 
 *Get and Calibrate Radiocarbon Dates*
 ```
@@ -200,3 +200,52 @@ The first of these densities (calibrated radiocarbon dates) looks like this:
 head(c14post[[1]])
 ```
 The first column in the data-frame head above is the year BP and the second is the density of the relevant calibrated radiocarbon date. There are going to be $1000$ of these 2-column matrices in the `c14post` list corresponding to the $1000$ dates we randomly generated.
+
+*Build a RECE*
+Next we need to use the list of calibrated radiocarbon dates to produce a Radiocarbon-dated Event Count Ensemble (RECE). The basic idea is to sample the radiocarbon dates in proportion to the calibrated date densities and then construct a count-sequence based on the sampled dates. This sampling process will be repeated some number of times to create an ensemble of probable count sequnces that reflects our uncertainty about the timing of the individual events. In the following example, we'll create a RECE with $1000$ probable sequences and store it in a matrix. To make things simpler and comparable, the individual dates all need to be sampled onto the same temporal sequence (1-dimenional grid).
+
+So, first we establish the grid. To do this, we need to define the interval of time the grid will cover and its temporal resolution. The dates in the `c14post` list have an annual resolution and we can easily determine the maximum temporal span of all the dates:
+
+```{r}
+resolution <- 1
+sample_date_range <- range(unlist(lapply(c14post[1:ndates],function(x)range(x[,1]))))
+sample_date_range
+```
+
+It will be easier to produce the random samples of event times if we create a matrix of calibrated radiocarbon date densities aligned onto the same temporal grid. For this I created a an approximation function that could conceivably resample (interpolate) any radiocarbon date density onto any grid, but in these examples (and those in the paper) the resolution of the grid (and the RECE) are the same as the resolution of the calibrated dates (i.e., annual).
+
+```{r}
+calSampleApprox <- function(x,t1,t2,r){
+    n <- length(x)
+    funs <- lapply(x,approxfun)
+    y_list <- lapply(1:n,function(j)funs[[j]](seq(t1,t2,r)))
+    y_mat <- do.call(cbind,y_list)
+    y_mat[which(is.na(y_mat))] <- 0
+    return(y_mat)
+}
+```
+
+Now we can pass the `c14post` list to this function in order to create a matrix of calibrated date densities wherein the columns are each a single event and the rows refer to the density of a given calibrated date for a given year:
+
+```{r}
+c14_matrix <- calSampleApprox(c14post,sample_date_range[1],sample_date_range[2],resolution)
+head(c14_matrix)
+```
+
+Then, we will build a data-frame to contain the RECE where each row corresponds to a single year in the `sample_date_range` grid and each column is going to be a single probable event-count sequence.
+
+```{r}
+Dates <- seq(sample_date_range[1],sample_date_range[2],resolution)
+rects_sample <- data.frame(Date=Dates)
+```
+
+Finally, we iterate through a loop to build the RECE. Each iteration, we will sample each event in the `c14_matrix` exactly once. The sampling is random and weighted by the calibrated date density---so more likely event dates will be sampled more frequently. Then, for each sample of event dates, we count the number of events occurring in each of the `sample_date_range` grid bins (i.e., every year between the earliest and latest dates covered by all of the calibrated distributions).
+
+```{r}
+for(a in 1:1000){
+    count_sample <- apply(c14_matrix,2,function(x)sample(Dates,size=1,prob=x))
+    count_df <- as.data.frame(table(count_sample))
+    names(count_df) <- c("Date","Count")
+    rects_sample <- merge(rects_sample,count_df,by="Date",all=T)
+}
+```
