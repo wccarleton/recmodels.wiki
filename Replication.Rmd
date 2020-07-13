@@ -177,14 +177,19 @@ library(ggpubr)
 Using functions from the `clam` package, the simulated calendar dated event series needs to be turned into corresponding radiocarbon dates and then calibrated. We will use `lapply()` to create a list of calibrated radiocarbon date densities evaluated at an annual resolution.
 
 *Get and Calibrate Radiocarbon Dates*
-```{r}
+```
+simc14 <- t(sapply(simdates,calBP.14C))
+c14post <- lapply(1:Ndates,function(x)calibrate(simc14[x,1],simc14[x,2],graph=F)$calib)
+```
+
+```{r include=FALSE}
 simc14 <- t(sapply(simdates,calBP.14C))
 c14post <- lapply(1:Ndates,function(x)calibrate(simc14[x,1],simc14[x,2],graph=F)$calib)
 ```
 
 The first of these densities (calibrated radiocarbon dates) looks like this:
 
-```{r eval=TRUE}
+```{r}
 head(c14post[[1]])
 ```
 The first column in the $head$ above is the year BP and the second is the density of the relevant calibrated radiocarbon date. There are going to be $1000$ of these 2-column matrices in the `c14post` list corresponding to the $1000$ dates we reandomly generated.
