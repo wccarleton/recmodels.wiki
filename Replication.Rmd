@@ -7,10 +7,10 @@ output:
 
 The code below replicates two of the analyses described in "[Evaluating Bayesian Radiocarbon-dated Event-Count [REC] Models for the study of long-term human and environmental processes](https://osf.io/preprints/socarxiv/mvt3b/)." The first analysis involves reponse data (event-counts based on randomly generated dates in years BP) that have no chronological error while the second involves a full multi-level model for the same data with chronological uncertainty. All other analyses described in the paper just referenced can be run using the same general process.
 
-## 1: No Chronological Error
+# 1: No Chronological Error
 In this section, we run a simple Bayesian Negative-Binomial model that does not account for chronological uncertainty. The objective is to ensure the model proposed in the paper can be used to correctly estimate a target parameter when there is no chronological uncertainty in the response data.
 
-# R Requirements
+## R Requirements
 First, we need to load required R libraries.
 
 *Libraries*
@@ -20,7 +20,7 @@ library(ggplot2)
 library(ggpubr)
 ```
 
-# Simulate Data
+## Simulate Data
 Then, we need to simulate some response data. For this demo, we will use a simple monotonic (exponential) increasing process. We will  pass that process to R's `sample()` function as the 'prob' argument. The idea is to use the function to weight the probability that a given date (year BP) will be randomly drawn from all of the possible dates in a predetermined range. These dates will then constitute the sample used in the rest of the analyses.
 
 Some parameters need to be chosen. For consistency, we can use the same settings here, but other options could be explored, obviously. The first parameter is the rate of increase for the monotonic function. In the paper that rate was labelled $\beta$ and set at $\pm 0.004$---of course, in R the Greek letter wasn't used; it's just $B$ in the code below. The next parameter is the length of the span of time for the response data, which was set at $1000$ years. Then, a start date was chosen at random from between $40000$ and $2000$ BP. This range was used to keep the simulated data well away from the ends of the radiocarbon calibration curve. The start date used in the paper was $6000$ BP, which meant the end was $5001$ BP. The last parameter is the number of dates to sample, which was set at $1000$.
@@ -59,7 +59,7 @@ ggplot(data=event_counts) +
 
 ![Simulated Event-Count Data](https://github.com/wccarleton/hirecm/wiki/Replication_files/figure-markdown_github/EventCountPlot-1.png)
 
-# Nimble Model
+## Nimble Model
 As desceribed in the paper, the proposed model is based on a Negative-Binomial regression. That core model has the following form:
 
 $$ \begin{align}
@@ -160,10 +160,10 @@ Lastly, we run the MCMC and store the MCMC chains (monitored variables) as a mat
 samples <- runMCMC(C_nbModelMCMC, niter=niter)
 ```
 
-## 2: Radiocarbon-darted Event-Count Model
+# 2: Radiocarbon-darted Event-Count Model
 In this section, we introduce chronological uncertainty by turning the calendar dated count series simulated in the previous section into a set of radiocarbon dates and calibrate those dates as would be done in practice.
 
-# R Requirements
+## R Requirements
 Again, we need to load required R libraries.
 
 *Libraries*
