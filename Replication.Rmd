@@ -259,10 +259,33 @@ for(a in 1:1000){
 Once this loop completes, the variable `rece_sample` contains the RECE matrix:
 
 ```{r}
-rece <- as.matrix(rece_sample[,-1])
-rece[which(is.na(rece))] <- 0
-colnames(rece) <- 1:1000
-rece <- as.data.frame(cbind(Dates,rece))
-rece <- rece[with(rece,order(-Dates)),]
-head(rece[,1:10])
+rece_sample <- as.matrix(rece_sample[,-1])
+rece_sample[which(is.na(rece_sample))] <- 0
+colnames(rece_sample) <- 1:1000
+rece_sample <- as.data.frame(cbind(Dates,rece_sample))
+rece_sample <- rece[with(rece_sample,order(-Dates)),]
+head(rece_sample[,1:10])
+```
+
+*Nimble Model*
+We can now create and run the `nimble` model.
+
+```{r}
+nbCode <- nimbleCode({
+   ###top-level regression
+   B ~ dnorm(0,100)
+   B0 ~ dnorm(0,100)
+   sigB ~ dunif(1e-10,10)
+   sigB0 ~ dunif(1e-10,10)
+   for (j in 1:J) {
+      ###low-level regression
+      b[j] ~ dnorm(mean=B,sd=sigB)
+      b0[j] ~ dnorm(mean=B0,sd=sigB0)
+      for (n in 1:N){
+        p[n,j] ~ dunif(1e-10,1)
+        r[n,j] <- exp(b0[j] + X[n] * b[j])
+        Y[n,j] ~ dnegbin(size=r[n,j],prob=p[n,j])
+      }
+   }
+})
 ```
