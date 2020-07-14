@@ -247,7 +247,7 @@ rece_sample <- data.frame(Date=Dates)
 
 Finally, we iterate through a loop to build the RECE. Each iteration, we will sample each event in the `c14_matrix` exactly once. The sampling is random and weighted by the calibrated date density---so more likely event dates will be sampled more frequently. Then, for each sample of event dates, we count the number of events occurring in each of the grid bins (i.e., every year between the earliest and latest dates covered by all of the calibrated distributions).
 
-```{r}
+```{r warning = FALSE, error = FALSE}
 for(a in 1:1000){
     count_sample <- apply(c14_matrix,2,function(x)sample(Dates,size=1,prob=x))
     count_df <- as.data.frame(table(count_sample))
@@ -259,5 +259,10 @@ for(a in 1:1000){
 Once this loop completes, the variable `rece_sample` contains the RECE matrix:
 
 ```{r}
-head(rece_sample[,1:10])
+rece <- as.matrix(rece_sample[,-1])
+rece[which(is.na(rece))] <- 0
+colnames(rece) <- 1:1000
+rece <- as.data.frame(cbind(Dates,rece))
+rece <- rece[with(rece,order(-Dates)),]
+head(rece[,1:10])
 ```
