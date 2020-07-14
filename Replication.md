@@ -14,6 +14,20 @@ First, we need to load required R libraries.
 
 ``` r
 library(nimble)
+```
+
+    ## nimble version 0.9.1 is loaded.
+    ## For more information on NIMBLE and a User Manual,
+    ## please visit http://R-nimble.org.
+
+    ## 
+    ## Attaching package: 'nimble'
+
+    ## The following object is masked from 'package:stats':
+    ## 
+    ##     simulate
+
+``` r
 library(ggplot2)
 library(ggpubr)
 ```
@@ -68,17 +82,17 @@ nbCode <- nimbleCode({
    B0 ~ dnorm(mean=0,sd=100)
    B ~ dnorm(mean=0,sd=100)
    for (n in 1:N) {
-      lambda[n] <- exp(B0 + X[n] * B)
+      r[n] <- exp(B0 + X[n] * B)
       p[n] ~ dunif(1e-10,1-1e-10)
-      Y[n] ~ dnegbin(size=lambda[n],prob=p[n])
-      y[n] ~ dnegbin(size=lambda[n],prob=p[n])
+      Y[n] ~ dnegbin(size=r[n],prob=p[n])
+      y[n] ~ dnegbin(size=r[n],prob=p[n])
    }
 })
 ```
 
 Nimble is an excellent tool, but it takes some getting used to because it requires inputs that can be very un-R-like. The code block above is used to establish `nodes` in a directed acyclic graph structure that will be used in an MCMC simulation. The declarations each create a node and the `~` function assigns stochastic nodes while the `<-` function assigns deterministic ones. Any variable, like `X` or `N` above, that hasn't been declared will have to be passed into the `Nimble` functions before the MCMC is run.
 
-The loop in the code block is repeatedly assigning distributions---like the uniform (`dunif`) and Negative-Binomial (`dnegbin`)---to nodes in the graph. As you can see, the model (graph) will have one `B0` node, one `B` node, n `lambda` nodes, n `p` nodes, and so on all corresponding to the mathematical specification of the model given earlier. At this point, nothing has happened other than defining nodes and establishing the structure of the graph. The `Y` nodes will contain data (event counts), while all other stochastic nodes will be repeatedly resampled during the MCMC. The only deterministic node will also have its value changed throughout the simulation, of course, as the values for `B0` and `B` are randomly sampled. The `y` nodes were included because we want to look at the posterior predictive distribution---these allow us to estimate Bayesian credible intervals for the regression function.
+The loop in the code block is repeatedly assigning distributions---like the uniform (`dunif`) and Negative-Binomial (`dnegbin`)---to nodes in the graph. As you can see, the model (graph) will have one `B0` node, one `B` node, n `r` nodes, n `p` nodes, and so on all corresponding to the mathematical specification of the model given earlier. At this point, nothing has happened other than defining nodes and establishing the structure of the graph. The `Y` nodes will contain data (event counts), while all other stochastic nodes will be repeatedly resampled during the MCMC. The only deterministic node will also have its value changed throughout the simulation, of course, as the values for `B0` and `B` are randomly sampled. The `y` nodes were included because we want to look at the posterior predictive distribution---these allow us to estimate Bayesian credible intervals for the regression function.
 
 Now we can set some variables that `Nimble` will use:
 
@@ -138,12 +152,12 @@ nbModel_conf <- configureMCMC(nbModel)
     ## ===== Monitors =====
     ## thin = 1: B0, B, p
     ## ===== Samplers =====
-    ## RW sampler (489)
+    ## RW sampler (468)
     ##   - B0
     ##   - B
-    ##   - p[]  (487 elements)
-    ## posterior_predictive sampler (487)
-    ##   - y[]  (487 elements)
+    ##   - p[]  (466 elements)
+    ## posterior_predictive sampler (466)
+    ##   - y[]  (466 elements)
 
 In particular, we want to add a set of MCMC monitors for the `y` variable, which will allow us to estimate predictive error (posterior credible intervals) for the regression model. Other variables in the model specification are monitored by default, but which variables are monitored and output after the model has run can be changed (see the [Nimble](https://r-nimble.org/documentation-2) documentation).
 
@@ -203,25 +217,25 @@ After a long wait for the simulation to finish, the variable `samples` will be a
 head(samples$samples[,c(1,2)])
 ```
 
-    ##                 B        B0
-    ## [1,] 0.0000531332 0.4025676
-    ## [2,] 0.0002560338 0.4236652
-    ## [3,] 0.0002508722 0.4120979
-    ## [4,] 0.0002908320 0.4120259
-    ## [5,] 0.0003212160 0.3875936
-    ## [6,] 0.0003526855 0.4098317
+    ##                 B           B0
+    ## [1,] 0.0007642132  0.035760202
+    ## [2,] 0.0014508416 -0.005314822
+    ## [3,] 0.0016555502  0.018242791
+    ## [4,] 0.0016645194  0.034494558
+    ## [5,] 0.0018432553  0.015329980
+    ## [6,] 0.0018969750  0.045758187
 
 ``` r
 head(samples$samples2[,c(1,2)])
 ```
 
     ##      y[1] y[2]
-    ## [1,]    0    7
-    ## [2,]    2   10
-    ## [3,]    5    7
-    ## [4,]    0    3
-    ## [5,]    0    4
-    ## [6,]    2    1
+    ## [1,]    0    2
+    ## [2,]    8    3
+    ## [3,]    2    1
+    ## [4,]   14    1
+    ## [5,]    2    1
+    ## [6,]    4    0
 
 2: Radiocarbon-dated Event-Count Model
 ======================================
@@ -262,12 +276,12 @@ head(c14post[[1]])
 ```
 
     ##      [,1]         [,2]
-    ## [1,] 5586 2.809037e-06
-    ## [2,] 5587 5.617798e-06
-    ## [3,] 5588 8.426560e-06
-    ## [4,] 5589 1.123532e-05
-    ## [5,] 5590 1.404408e-05
-    ## [6,] 5591 1.926860e-04
+    ## [1,] 4968 1.191649e-06
+    ## [2,] 4969 1.553706e-06
+    ## [3,] 4970 1.915762e-06
+    ## [4,] 4971 9.371670e-06
+    ## [5,] 4972 1.682758e-05
+    ## [6,] 4973 2.428349e-05
 
 The first column in the data-frame above is the year BP and the second is the density of the relevant calibrated radiocarbon date---a higher density indicates a more likely year for the given event. There are going to be 1000 of these 2-column matrices in the `c14post` list corresponding to the 1000 dates we randomly generated.
 
@@ -281,7 +295,7 @@ sample_date_range <- range(unlist(lapply(c14post,function(x)range(x[,1]))))
 sample_date_range
 ```
 
-    ## [1] 4863 6179
+    ## [1] 4862 6184
 
 It will be easier to produce the random samples of event times if we create a matrix of calibrated radiocarbon date densities aligned onto the grid. For this I created an approximation function that could conceivably resample (interpolate) any radiocarbon date density onto any grid, but in these examples (and those in the paper) the resolution of the grid (and the RECE) are the same as the resolution of the calibrated dates (i.e., annual).
 
@@ -303,13 +317,13 @@ c14_matrix <- calSampleApprox(c14post,sample_date_range[1],sample_date_range[2],
 head(c14_matrix[,1:10])
 ```
 
-    ##      [,1] [,2] [,3] [,4] [,5] [,6] [,7] [,8] [,9] [,10]
-    ## [1,]    0    0    0    0    0    0    0    0    0     0
-    ## [2,]    0    0    0    0    0    0    0    0    0     0
-    ## [3,]    0    0    0    0    0    0    0    0    0     0
-    ## [4,]    0    0    0    0    0    0    0    0    0     0
-    ## [5,]    0    0    0    0    0    0    0    0    0     0
-    ## [6,]    0    0    0    0    0    0    0    0    0     0
+    ##      [,1]         [,2] [,3] [,4] [,5]         [,6] [,7] [,8] [,9] [,10]
+    ## [1,]    0 0.000000e+00    0    0    0 1.263527e-06    0    0    0     0
+    ## [2,]    0 0.000000e+00    0    0    0 1.847595e-06    0    0    0     0
+    ## [3,]    0 0.000000e+00    0    0    0 2.431663e-06    0    0    0     0
+    ## [4,]    0 0.000000e+00    0    0    0 3.015730e-06    0    0    0     0
+    ## [5,]    0 2.722400e-06    0    0    0 2.518232e-05    0    0    0     0
+    ## [6,]    0 5.236991e-06    0    0    0 4.734890e-05    0    0    0     0
 
 Then, we will build a data-frame to contain the RECE where each row corresponds to a single year in the grid and each column is going to be a single probable event-count sequence.
 
@@ -341,12 +355,12 @@ head(rece_sample[,1:10])
 ```
 
     ##      Dates 1 2 3 4 5 6 7 8 9
-    ## 1317  6179 0 0 0 0 0 0 0 0 0
-    ## 1316  6178 0 0 0 0 0 0 0 0 0
-    ## 1315  6177 0 0 0 0 0 0 0 0 0
-    ## 1314  6176 0 0 0 0 0 0 0 0 0
-    ## 1313  6175 0 0 0 0 0 0 0 0 0
-    ## 1312  6174 0 0 0 0 0 0 0 0 0
+    ## 1323  6184 0 0 0 0 0 0 0 0 0
+    ## 1322  6183 0 0 0 0 0 0 0 0 0
+    ## 1321  6182 0 0 0 0 0 0 0 0 0
+    ## 1320  6181 0 0 0 0 0 0 0 0 0
+    ## 1319  6180 0 0 0 0 0 0 0 0 0
+    ## 1318  6179 0 0 0 0 0 0 0 0 0
 
 *Nimble Model* We can now create and run the `nimble` model. As before, a `nimble` code object needs to be created. This object specifies a directed acyclic graph in which each node is variable that has been defined mathematically above (see the model specification at the beginning of this section). Since the core NB-model has been extended, there is now a top-level with hyperparameters (*B*, *B*0, *s**i**g**B*, *s**i**g**B*0) and lower level containing individual regression parameters that ultimately define the distribution for the repsonse variable---the individual members of the RECE we just created. So, the `nimble` model is specified like this:
 
@@ -433,10 +447,10 @@ nbModel_conf <- configureMCMC(nbModel)
     ## ===== Monitors =====
     ## thin = 1: B, B0, sigB, sigB0, p
     ## ===== Samplers =====
-    ## RW sampler (6702)
+    ## RW sampler (6752)
     ##   - sigB
     ##   - sigB0
-    ##   - p[]  (6600 elements)
+    ##   - p[]  (6650 elements)
     ##   - b[]  (50 elements)
     ##   - b0[]  (50 elements)
     ## conjugate sampler (2)
@@ -497,21 +511,21 @@ head(samples$samples[,c(1,2)])
 ```
 
     ##                  B            B0
-    ## [1,] -3.204720e-06  1.829427e-06
-    ## [2,] -2.089515e-04 -2.792279e-05
-    ## [3,] -2.503082e-04 -1.762808e-05
-    ## [4,] -2.530655e-04 -2.654589e-05
-    ## [5,] -2.396068e-04 -1.992387e-05
-    ## [6,] -2.586250e-04 -3.694868e-05
+    ## [1,]  2.455273e-06 -7.988412e-06
+    ## [2,] -1.037419e-05 -1.839690e-08
+    ## [3,] -1.476036e-05 -3.183334e-06
+    ## [4,] -1.723117e-05 -6.165911e-06
+    ## [5,] -2.904170e-05 -1.060464e-05
+    ## [6,] -3.359299e-05 -7.962968e-06
 
 ``` r
 head(samples$samples2[,c(1,2)])
 ```
 
     ##               b[1]          b[2]
-    ## [1,] -0.0001717557 -8.347592e-05
-    ## [2,] -0.0002482777 -2.730016e-04
-    ## [3,] -0.0002646315 -2.607298e-04
-    ## [4,] -0.0002855851 -2.705838e-04
-    ## [5,] -0.0002106356 -2.605697e-04
-    ## [6,] -0.0001270646 -2.872846e-04
+    ## [1,] -1.389401e-05  1.000806e-05
+    ## [2,] -1.081467e-05 -3.187092e-05
+    ## [3,] -9.740084e-06 -3.756178e-05
+    ## [4,] -3.095684e-05 -3.081502e-07
+    ## [5,] -3.260754e-05 -2.901214e-05
+    ## [6,] -3.994507e-05 -5.281789e-05

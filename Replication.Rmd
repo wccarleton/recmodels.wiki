@@ -73,17 +73,17 @@ nbCode <- nimbleCode({
    B0 ~ dnorm(mean=0,sd=100)
    B ~ dnorm(mean=0,sd=100)
    for (n in 1:N) {
-      lambda[n] <- exp(B0 + X[n] * B)
+      r[n] <- exp(B0 + X[n] * B)
       p[n] ~ dunif(1e-10,1-1e-10)
-      Y[n] ~ dnegbin(size=lambda[n],prob=p[n])
-      y[n] ~ dnegbin(size=lambda[n],prob=p[n])
+      Y[n] ~ dnegbin(size=r[n],prob=p[n])
+      y[n] ~ dnegbin(size=r[n],prob=p[n])
    }
 })
 ```
 
 Nimble is an excellent tool, but it takes some getting used to because it requires inputs that can be very un-R-like. The code block above is used to establish `nodes` in a directed acyclic graph structure that will be used in an MCMC simulation. The declarations each create a node and the `~` function assigns stochastic nodes while the `<-` function assigns deterministic ones. Any variable, like `X` or `N` above, that hasn't been declared will have to be passed into the `Nimble` functions before the MCMC is run.
 
-The loop in the code block is repeatedly assigning distributions---like the uniform (`dunif`) and Negative-Binomial (`dnegbin`)---to nodes in the graph. As you can see, the model (graph) will have one `B0` node, one `B` node, n `lambda` nodes, n `p` nodes, and so on all corresponding to the mathematical specification of the model given earlier. At this point, nothing has happened other than defining nodes and establishing the structure of the graph. The `Y` nodes will contain data (event counts), while all other stochastic nodes will be repeatedly resampled during the MCMC. The only deterministic node will also have its value changed throughout the simulation, of course, as the values for `B0` and `B` are randomly sampled. The `y` nodes were included because we want to look at the posterior predictive distribution---these allow us to estimate Bayesian credible intervals for the regression function.
+The loop in the code block is repeatedly assigning distributions---like the uniform (`dunif`) and Negative-Binomial (`dnegbin`)---to nodes in the graph. As you can see, the model (graph) will have one `B0` node, one `B` node, n `r` nodes, n `p` nodes, and so on all corresponding to the mathematical specification of the model given earlier. At this point, nothing has happened other than defining nodes and establishing the structure of the graph. The `Y` nodes will contain data (event counts), while all other stochastic nodes will be repeatedly resampled during the MCMC. The only deterministic node will also have its value changed throughout the simulation, of course, as the values for `B0` and `B` are randomly sampled. The `y` nodes were included because we want to look at the posterior predictive distribution---these allow us to estimate Bayesian credible intervals for the regression function.
 
 Now we can set some variables that `Nimble` will use:
 
