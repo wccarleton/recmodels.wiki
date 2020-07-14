@@ -1,4 +1,4 @@
-The code below replicates two of the analyses described in "[Evaluating Bayesian Radiocarbon-dated Event-Count \[REC\] Models for the study of long-term human and environmental processes](https://osf.io/preprints/socarxiv/mvt3b/)." The first analysis involves reponse data (event-counts based on randomly generated dates in years BP) that have no chronological error while the second involves a full multi-level model for the same data with chronological uncertainty. All other analyses described in the paper just referenced can be run using the same general process.
+The code below replicates two of the analyses described in "[Evaluating Bayesian Radiocarbon-dated Event-Count \[REC\] Models for the study of long-term human and environmental processeses](https://osf.io/preprints/socarxiv/mvt3b/)." The first analysis involves reponse data (event-counts based on randomly generated dates in years BP) that have no chronological error while the second involves a full multi-level model for the same data with chronological uncertainty. All other analyses described in the paper just referenced can be run using the same general process.
 
 1: No Chronological Error
 =========================
@@ -84,8 +84,8 @@ Now we can set some variables that `Nimble` will use:
 
 ``` r
 Y <- rev(event_counts$Count)
-X <- 0:(span - 1)
 N <- length(Y)
+X <- 0:(N - 1)
 ```
 
 The `Y` vector needed to be reversed because the calendar dates are all in years BP, which means they would be ordered in reverse-time by R going from the smallest value (most recent date) to the largest value (oldest date). We want them to line up with the passage of time (`X`) going in the correct direction. We can also reduce the impact of rounding/precision errors caused by using the log-link function (having the regression function in the exponent of *e*) by shifting the start date from 6000 BP to 0---the rate parameter (*β*) in question is a rate in time, meaning that the calendar value (e.g., 6000 BP) isn't relevant; a year is a year regardless of when in the calendar it occurs.
@@ -138,12 +138,12 @@ nbModel_conf <- configureMCMC(nbModel)
     ## ===== Monitors =====
     ## thin = 1: B0, B, p
     ## ===== Samplers =====
-    ## RW sampler (479)
+    ## RW sampler (489)
     ##   - B0
     ##   - B
-    ##   - p[]  (477 elements)
-    ## posterior_predictive sampler (477)
-    ##   - y[]  (477 elements)
+    ##   - p[]  (487 elements)
+    ## posterior_predictive sampler (487)
+    ##   - y[]  (487 elements)
 
 In particular, we want to add a set of MCMC monitors for the `y` variable, which will allow us to estimate predictive error (posterior credible intervals) for the regression model. Other variables in the model specification are monitored by default, but which variables are monitored and output after the model has run can be changed (see the [Nimble](https://r-nimble.org/documentation-2) documentation).
 
@@ -180,13 +180,22 @@ C_nbModelMCMC <- compileNimble(nbModelMCMC,project=nbModel)
 Then, we set the number of iterations and the random seed (to make the output reproducible):
 
 ``` r
-niter=200000
+niter=100
 set.seed(1)
 ```
 
+It should be noted that the actual number of iterations needed scales in some way with `N` and getting good, stable, unbiased samples (MCMC chains) of the relevant model posteriors required hundreds of thousands of iterations---this replication document only involved 100 for demonstrative purposes.
+
 Lastly, we run the MCMC and store the MCMC chains (monitored variables) as a matrix in the variable `samples`:
 
-    samples <- runMCMC(C_nbModelMCMC, niter=niter)
+``` r
+samples <- runMCMC(C_nbModelMCMC, niter=niter)
+```
+
+    ## running chain 1...
+
+    ## |-------------|-------------|-------------|-------------|
+    ## |-------------------------------------------------------|
 
 After a long wait for the simulation to finish, the variable `samples` will be a list. The list contains two elemenets, each of which are a matrix with MCMC chains in them. The columns of the matrix contain the monitored model variables and the rows contain values of the simulation for each iteration. Given the specification set out above, the first list element of `samples` (`samples$samples`) contains the matrix of MCMC chains for the variables `B0`, `B`, and `p`, while the second element (`samples$samples2`) contains the matrix of MCMC chains for the variable `y`.
 
@@ -194,25 +203,25 @@ After a long wait for the simulation to finish, the variable `samples` will be a
 head(samples$samples[,c(1,2)])
 ```
 
-    ##                  B          B0
-    ## [1,]  7.432428e-06 -0.04020545
-    ## [2,] -6.815916e-05 -0.35022527
-    ## [3,]  2.852536e-04 -0.75309012
-    ## [4,]  3.512048e-04 -0.70479036
-    ## [5,]  5.139019e-04 -0.68149083
-    ## [6,]  7.353582e-04 -0.80413012
+    ##                 B        B0
+    ## [1,] 0.0000531332 0.4025676
+    ## [2,] 0.0002560338 0.4236652
+    ## [3,] 0.0002508722 0.4120979
+    ## [4,] 0.0002908320 0.4120259
+    ## [5,] 0.0003212160 0.3875936
+    ## [6,] 0.0003526855 0.4098317
 
 ``` r
 head(samples$samples2[,c(1,2)])
 ```
 
     ##      y[1] y[2]
-    ## [1,]    0    2
-    ## [2,]    0    0
-    ## [3,]    0    0
-    ## [4,]    1    1
-    ## [5,]    0    2
-    ## [6,]    0    4
+    ## [1,]    0    7
+    ## [2,]    2   10
+    ## [3,]    5    7
+    ## [4,]    0    3
+    ## [5,]    0    4
+    ## [6,]    2    1
 
 2: Radiocarbon-dated Event-Count Model
 ======================================
@@ -223,7 +232,7 @@ First, we adjust the NB-regression model by adding a level to it---essentially, 
 
 ![Short Model](https://github.com/wccarleton/hirecm/wiki/Assets/latext_math_rec.svg)
 
-As you can see, the model now has two levels. At the top level (bottom few equations) there are probability models describing the distributions of hyperpriors. These hyperpriors are the regression parameters we want to estimate while accounting for chronological uncertainty in individual event times. The lower level (top few equations) contains regression models for each of `j` probable event-count sequences. These sequences will come from the RECE, but we first have to turn the sample of dates created in the first section above into calibrated radiocarbon dates.
+As you can see, the model now has two levels. At the top level (bottom few equations) there are probability models describing the distributions of hyperparameters. These hyperparameters are the regression parameters we want to estimate while accounting for chronological uncertainty in individual event times. The lower level (top few equations) contains regression models for each of `j` probable event-count sequences. These sequences will come from the RECE, but we first have to turn the sample of dates created in the first section above into calibrated radiocarbon dates.
 
 R Requirements
 --------------
@@ -253,12 +262,12 @@ head(c14post[[1]])
 ```
 
     ##      [,1]         [,2]
-    ## [1,] 4968 1.011909e-06
-    ## [2,] 4969 1.319209e-06
-    ## [3,] 4970 1.626510e-06
-    ## [4,] 4971 7.958675e-06
-    ## [5,] 4972 1.429084e-05
-    ## [6,] 4973 2.062300e-05
+    ## [1,] 5586 2.809037e-06
+    ## [2,] 5587 5.617798e-06
+    ## [3,] 5588 8.426560e-06
+    ## [4,] 5589 1.123532e-05
+    ## [5,] 5590 1.404408e-05
+    ## [6,] 5591 1.926860e-04
 
 The first column in the data-frame above is the year BP and the second is the density of the relevant calibrated radiocarbon date---a higher density indicates a more likely year for the given event. There are going to be 1000 of these 2-column matrices in the `c14post` list corresponding to the 1000 dates we randomly generated.
 
@@ -272,7 +281,7 @@ sample_date_range <- range(unlist(lapply(c14post,function(x)range(x[,1]))))
 sample_date_range
 ```
 
-    ## [1] 4862 6179
+    ## [1] 4863 6179
 
 It will be easier to produce the random samples of event times if we create a matrix of calibrated radiocarbon date densities aligned onto the grid. For this I created an approximation function that could conceivably resample (interpolate) any radiocarbon date density onto any grid, but in these examples (and those in the paper) the resolution of the grid (and the RECE) are the same as the resolution of the calibrated dates (i.e., annual).
 
@@ -294,13 +303,13 @@ c14_matrix <- calSampleApprox(c14post,sample_date_range[1],sample_date_range[2],
 head(c14_matrix[,1:10])
 ```
 
-    ##      [,1] [,2] [,3]         [,4] [,5] [,6] [,7]         [,8]         [,9] [,10]
-    ## [1,]    0    0    0 0.000000e+00    0    0    0 0.000000e+00 0.000000e+00     0
-    ## [2,]    0    0    0 0.000000e+00    0    0    0 1.152113e-06 0.000000e+00     0
-    ## [3,]    0    0    0 0.000000e+00    0    0    0 1.518001e-06 0.000000e+00     0
-    ## [4,]    0    0    0 0.000000e+00    0    0    0 1.883890e-06 0.000000e+00     0
-    ## [5,]    0    0    0 1.202308e-06    0    0    0 1.751309e-05 9.098124e-06     0
-    ## [6,]    0    0    0 2.313157e-06    0    0    0 3.314229e-05 1.726068e-05     0
+    ##      [,1] [,2] [,3] [,4] [,5] [,6] [,7] [,8] [,9] [,10]
+    ## [1,]    0    0    0    0    0    0    0    0    0     0
+    ## [2,]    0    0    0    0    0    0    0    0    0     0
+    ## [3,]    0    0    0    0    0    0    0    0    0     0
+    ## [4,]    0    0    0    0    0    0    0    0    0     0
+    ## [5,]    0    0    0    0    0    0    0    0    0     0
+    ## [6,]    0    0    0    0    0    0    0    0    0     0
 
 Then, we will build a data-frame to contain the RECE where each row corresponds to a single year in the grid and each column is going to be a single probable event-count sequence.
 
@@ -320,36 +329,34 @@ for(a in 1:1000){
 }
 ```
 
-Once this loop completes, the variable `rece_sample` contains the RECE matrix:
+Once this loop completes, the variable `rece_sample` contains the RECE matrix. This matrix needs to be cleaned up a bit before we can use it, though. We need to set any NAs to zero (they reflect instances where a date was outside the sampled range of a given calibrated radiocarbon date density but inside the span of the RECE---these should be effectively 0 because the relevant densities would be extremely low for those dates). We can also relabel the columns with clearer names, and reverse the vertical order of the RECE so that time increases downward. This tidying up is coded like this:
 
 ``` r
 rece_sample <- as.matrix(rece_sample[,-1])
 rece_sample[which(is.na(rece_sample))] <- 0
 colnames(rece_sample) <- 1:1000
 rece_sample <- as.data.frame(cbind(Dates,rece_sample))
-rece_sample <- rece[with(rece_sample,order(-Dates)),]
+rece_sample <- rece_sample[with(rece_sample,order(-Dates)),]
 head(rece_sample[,1:10])
 ```
 
-    ##   Dates 1 2 3 4 5 6 7 8 9
-    ## 1  4862 0 0 0 0 0 0 0 0 0
-    ## 2  4863 0 0 0 0 0 0 0 0 0
-    ## 3  4864 0 0 0 0 0 0 0 0 0
-    ## 4  4865 0 0 0 0 0 0 0 0 0
-    ## 5  4866 0 0 0 0 0 0 0 0 0
-    ## 6  4867 0 0 0 0 0 0 0 0 0
+    ##      Dates 1 2 3 4 5 6 7 8 9
+    ## 1317  6179 0 0 0 0 0 0 0 0 0
+    ## 1316  6178 0 0 0 0 0 0 0 0 0
+    ## 1315  6177 0 0 0 0 0 0 0 0 0
+    ## 1314  6176 0 0 0 0 0 0 0 0 0
+    ## 1313  6175 0 0 0 0 0 0 0 0 0
+    ## 1312  6174 0 0 0 0 0 0 0 0 0
 
-*Nimble Model* We can now create and run the `nimble` model.
+*Nimble Model* We can now create and run the `nimble` model. As before, a `nimble` code object needs to be created. This object specifies a directed acyclic graph in which each node is variable that has been defined mathematically above (see the model specification at the beginning of this section). Since the core NB-model has been extended, there is now a top-level with hyperparameters (*B*, *B*0, *s**i**g**B*, *s**i**g**B*0) and lower level containing individual regression parameters that ultimately define the distribution for the repsonse variable---the individual members of the RECE we just created. So, the `nimble` model is specified like this:
 
 ``` r
 nbCode <- nimbleCode({
-   ###top-level regression
    B ~ dnorm(0,100)
    B0 ~ dnorm(0,100)
    sigB ~ dunif(1e-10,10)
    sigB0 ~ dunif(1e-10,10)
    for (j in 1:J) {
-      ###low-level regression
       b[j] ~ dnorm(mean=B,sd=sigB)
       b0[j] ~ dnorm(mean=B0,sd=sigB0)
       for (n in 1:N){
@@ -360,3 +367,151 @@ nbCode <- nimbleCode({
    }
 })
 ```
+
+Next, we can set the variables that will be fed into the model:
+
+``` r
+Y <- as.matrix(rece_sample[,2:51])
+N <- dim(Y)[1]
+J <- dim(Y)[2]
+X <- 0:(N-1)
+```
+
+Then, we can subsample the `Y` series for the sake of memory/computation
+
+``` r
+Nsub <- seq(1,N,10)
+```
+
+Now the `nimble` model object needs to be created (this includes set initial variable values):
+
+``` r
+nbData <- list(Y=Y[Nsub,],
+                X=X[Nsub])
+
+nbConsts <- list(N=length(Nsub),
+                    J=J)
+nbInits <- list(B=0,
+                B0=0,
+                b=rep(0,J),
+                b0=rep(0,J),
+                sigB=0.0001,
+                sigB0=0.0001)
+
+nbModel <- nimbleModel(code=nbCode,
+                        data=nbData,
+                        inits=nbInits,
+                        constants=nbConsts)
+```
+
+    ## defining model...
+
+    ## building model...
+
+    ## setting data and initial values...
+
+    ## running calculate on model (any error reports that follow may simply reflect missing values in model variables) ... 
+    ## checking model sizes and dimensions... This model is not fully initialized. This is not an error. To see which variables are not initialized, use model$initializeInfo(). For more information on model initialization, see help(modelInitialization).
+    ## model building finished.
+
+Then, we need to compile the model into C++ for faster runtimes:
+
+``` r
+C_nbModel <- compileNimble(nbModel, showCompilerOutput = FALSE)
+```
+
+    ## compiling... this may take a minute. Use 'showCompilerOutput = TRUE' to see C++ compilation details.
+
+    ## compilation finished.
+
+Configure the MCMC and samplers as before:
+
+``` r
+nbModel_conf <- configureMCMC(nbModel)
+```
+
+    ## ===== Monitors =====
+    ## thin = 1: B, B0, sigB, sigB0, p
+    ## ===== Samplers =====
+    ## RW sampler (6702)
+    ##   - sigB
+    ##   - sigB0
+    ##   - p[]  (6600 elements)
+    ##   - b[]  (50 elements)
+    ##   - b0[]  (50 elements)
+    ## conjugate sampler (2)
+    ##   - B
+    ##   - B0
+
+``` r
+nbModel_conf$monitors <- c("B","B0","sigB","sigB0")
+nbModel_conf$addMonitors2(c("b","b0"))
+```
+
+    ## thin = 1: B, B0, sigB, sigB0
+    ## thin2 = 1: b, b0
+
+``` r
+nbModel_conf$removeSamplers(c("B","B0","b","b0","sigB","sigB0"))
+nbModel_conf$addSampler(target=c("B","B0","sigB","sigB0"),type="AF_slice")
+for(j in 1:J){
+   nbModel_conf$addSampler(target=c(paste("b[",j,"]",sep=""),paste("b0[",j,"]",sep="")),type="AF_slice")
+}
+```
+
+Next, we build and compile the MCMC:
+
+``` r
+nbModelMCMC <- buildMCMC(nbModel_conf)
+C_nbModelMCMC <- compileNimble(nbModelMCMC,project=nbModel)
+```
+
+    ## compiling... this may take a minute. Use 'showCompilerOutput = TRUE' to see C++ compilation details.
+
+    ## compilation finished.
+
+Then we set the number of iterations for the MCMC and the random seed:
+
+``` r
+niter <- 100
+set.seed(1)
+```
+
+It should be noted that the actual number of iterations needed scales in some way with `N` and `J` and even after subsetting as above (`Nsub`) getting good, stable, unbiased samples of the relevant model posteriors required hundreds of thousands of iterations---this replication document only involved 100 for demonstrative purposes.
+
+And, finally, we run the MCMC and save the chains to the `samples` variable:
+
+``` r
+samples <- runMCMC(C_nbModelMCMC, niter=niter)
+```
+
+    ## running chain 1...
+
+    ## |-------------|-------------|-------------|-------------|
+    ## |-------------------------------------------------------|
+
+After another long wait for the simulation to finish, the variable `samples` will be a list. The list contains two elemenets, each of which are a matrix with MCMC chains in them. The columns of the matrix contain the monitored model variables and the rows contain values of the simulation for each iteration. Given the specification set out above, the first list element of `samples` (`samples$samples`) contains the matrix of MCMC chains for the variables `B0`, `B`, `sigB0`, and `sigB`, while the second element (`samples$samples2`) contains the matrix of MCMC chains for the variables in the lower-level regressions. We did not include a monitor this time for a `y` variable that could then be used to estimate posterior credible intervals for the lower-level regressions, but those could be included if needed.
+
+``` r
+head(samples$samples[,c(1,2)])
+```
+
+    ##                  B            B0
+    ## [1,] -3.204720e-06  1.829427e-06
+    ## [2,] -2.089515e-04 -2.792279e-05
+    ## [3,] -2.503082e-04 -1.762808e-05
+    ## [4,] -2.530655e-04 -2.654589e-05
+    ## [5,] -2.396068e-04 -1.992387e-05
+    ## [6,] -2.586250e-04 -3.694868e-05
+
+``` r
+head(samples$samples2[,c(1,2)])
+```
+
+    ##               b[1]          b[2]
+    ## [1,] -0.0001717557 -8.347592e-05
+    ## [2,] -0.0002482777 -2.730016e-04
+    ## [3,] -0.0002646315 -2.607298e-04
+    ## [4,] -0.0002855851 -2.705838e-04
+    ## [5,] -0.0002106356 -2.605697e-04
+    ## [6,] -0.0001270646 -2.872846e-04
