@@ -26,20 +26,6 @@ First, we need to load required R libraries.
 
 ``` r
 library(nimble)
-```
-
-    ## nimble version 0.9.0 is loaded.
-    ## For more information on NIMBLE and a User Manual,
-    ## please visit http://R-nimble.org.
-
-    ## 
-    ## Attaching package: 'nimble'
-
-    ## The following object is masked from 'package:stats':
-    ## 
-    ##     simulate
-
-``` r
 library(ggplot2)
 library(ggpubr)
 ```
@@ -317,25 +303,25 @@ variable `y`.
 head(samples$samples[,c(1,2)])
 ```
 
-    ##                 B          B0
-    ## [1,] 0.0006918589  0.03132577
-    ## [2,] 0.0013757771 -0.10896263
-    ## [3,] 0.0016441065 -0.10120886
-    ## [4,] 0.0018884925 -0.08992264
-    ## [5,] 0.0021348125 -0.12312878
-    ## [6,] 0.0020268854 -0.17132590
+    ##                B          B0
+    ## [1,] 0.001595252 -0.08181365
+    ## [2,] 0.001641536 -0.06248866
+    ## [3,] 0.001672293 -0.10003534
+    ## [4,] 0.001710712 -0.08562501
+    ## [5,] 0.001756523 -0.04382222
+    ## [6,] 0.001810133 -0.06281048
 
 ``` r
 head(samples$samples2[,c(1,2)])
 ```
 
     ##      y[1] y[2]
-    ## [1,]    1    3
-    ## [2,]    1    1
-    ## [3,]    2    0
-    ## [4,]   10    8
-    ## [5,]   17    0
-    ## [6,]    5    4
+    ## [1,]    0    2
+    ## [2,]    6    3
+    ## [3,]    0    1
+    ## [4,]    0    2
+    ## [5,]    0    2
+    ## [6,]    0    0
 
 2: Radiocarbon-dated Event-Count Model
 ======================================
@@ -358,7 +344,7 @@ it—essentially, just creating probability models for the regression
 coefficients. The new model is then structured as follows:
 
 ![Short
-Model](https://github.com/wccarleton/hirecm/wiki/Assets/latext_math_rec.svg)
+Model](https://github.com/wccarleton/hirecm/wiki/Assets/latext_math_rec_2.svg)
 
 As you can see, the model now has two levels. At the top level (bottom
 few equations) there are probability models describing the distributions
@@ -411,12 +397,12 @@ head(c14post[[1]])
 ```
 
     ##      [,1]         [,2]
-    ## [1,] 4977 1.406136e-06
-    ## [2,] 4978 2.096063e-06
-    ## [3,] 4979 2.785990e-06
-    ## [4,] 4980 3.475917e-06
-    ## [5,] 4981 3.373200e-06
-    ## [6,] 4982 3.270482e-06
+    ## [1,] 4976 4.228702e-06
+    ## [2,] 4977 8.188433e-06
+    ## [3,] 4978 1.214816e-05
+    ## [4,] 4979 1.610789e-05
+    ## [5,] 4980 2.006762e-05
+    ## [6,] 4981 1.986551e-05
 
 The first column in the data-frame above is the year BP and the second
 is the density of the relevant calibrated radiocarbon date—a higher
@@ -480,13 +466,13 @@ c14_matrix <- calSampleApprox(c14post,sample_date_range[1],sample_date_range[2],
 head(c14_matrix[,1:10])
 ```
 
-    ##      [,1] [,2] [,3] [,4] [,5] [,6] [,7] [,8] [,9] [,10]
-    ## [1,]    0    0    0    0    0    0    0    0    0     0
-    ## [2,]    0    0    0    0    0    0    0    0    0     0
-    ## [3,]    0    0    0    0    0    0    0    0    0     0
-    ## [4,]    0    0    0    0    0    0    0    0    0     0
-    ## [5,]    0    0    0    0    0    0    0    0    0     0
-    ## [6,]    0    0    0    0    0    0    0    0    0     0
+    ##      [,1] [,2] [,3] [,4] [,5] [,6]         [,7] [,8] [,9] [,10]
+    ## [1,]    0    0    0    0    0    0 0.000000e+00    0    0     0
+    ## [2,]    0    0    0    0    0    0 0.000000e+00    0    0     0
+    ## [3,]    0    0    0    0    0    0 0.000000e+00    0    0     0
+    ## [4,]    0    0    0    0    0    0 0.000000e+00    0    0     0
+    ## [5,]    0    0    0    0    0    0 3.769774e-06    0    0     0
+    ## [6,]    0    0    0    0    0    0 7.239560e-06    0    0     0
 
 Then, we will build a data-frame to contain the RECE where each row
 corresponds to a single year in the grid and each column is going to be
@@ -700,21 +686,21 @@ head(samples$samples[,c(1,2)])
 ```
 
     ##                  B           B0
-    ## [1,]  8.724725e-06 2.271727e-05
-    ## [2,] -2.645042e-05 3.007874e-05
-    ## [3,] -5.290486e-05 1.767027e-05
-    ## [4,] -6.391264e-05 2.218907e-05
-    ## [5,] -9.087681e-05 1.729980e-05
-    ## [6,] -8.879352e-05 2.055205e-05
+    ## [1,]  8.477583e-06 2.593518e-05
+    ## [2,] -7.644107e-06 2.829114e-05
+    ## [3,] -2.154417e-05 2.628356e-05
+    ## [4,] -2.364571e-05 4.775715e-05
+    ## [5,] -5.226693e-05 5.839331e-05
+    ## [6,] -5.065178e-05 5.676300e-05
 
 ``` r
 head(samples$samples2[,c(1,2)])
 ```
 
     ##               b[1]          b[2]
-    ## [1,] -1.025863e-05 -4.836786e-05
-    ## [2,] -5.121441e-05  8.981640e-06
-    ## [3,] -2.962611e-05 -1.163023e-04
-    ## [4,] -1.258575e-04  9.341768e-06
-    ## [5,] -1.293640e-04 -1.039638e-04
-    ## [6,] -2.404307e-05 -8.812281e-05
+    ## [1,]  9.546273e-05 -3.835539e-06
+    ## [2,]  7.483560e-05  1.203342e-04
+    ## [3,] -9.516499e-05  8.015198e-05
+    ## [4,]  8.094805e-05 -8.835158e-06
+    ## [5,] -1.098422e-04 -5.320115e-05
+    ## [6,] -1.893386e-05 -3.521075e-05

@@ -174,7 +174,7 @@ Up to this point, the model is just a variant of Bayesian Negative-Binomial (NB)
 
 First, we adjust the NB-regression model by adding a level to it---essentially, just creating probability models for the regression coefficients. The new model is then structured as follows:
 
-![Short Model](https://github.com/wccarleton/hirecm/wiki/Assets/latext_math_rec.svg)
+![Short Model](https://github.com/wccarleton/hirecm/wiki/Assets/latext_math_rec_2.svg)
 
 As you can see, the model now has two levels. At the top level (bottom few equations) there are probability models describing the distributions of hyperparameters. These hyperparameters are the regression parameters we want to estimate while accounting for chronological uncertainty in individual event times. The lower level (top few equations) contains regression models for each of `j` probable event-count sequences. These sequences will come from the RECE, but we first have to turn the sample of dates created in the first section above into calibrated radiocarbon dates.
 
