@@ -14,20 +14,6 @@ First, we need to load required R libraries.
 
 ``` r
 library(nimble)
-```
-
-    ## nimble version 0.9.1 is loaded.
-    ## For more information on NIMBLE and a User Manual,
-    ## please visit http://R-nimble.org.
-
-    ## 
-    ## Attaching package: 'nimble'
-
-    ## The following object is masked from 'package:stats':
-    ## 
-    ##     simulate
-
-``` r
 library(ggplot2)
 library(ggpubr)
 ```
@@ -238,25 +224,25 @@ After a long wait for the simulation to finish, the variable `samples` will be a
 head(samples$samples[,c(1,2)])
 ```
 
-    ##                 B          B0
-    ## [1,] 7.432428e-06 -0.04020545
-    ## [2,] 1.251678e-06 -0.18634449
-    ## [3,] 9.272440e-05 -0.24282633
-    ## [4,] 1.789667e-04 -0.45705999
-    ## [5,] 2.413382e-04 -0.51109036
-    ## [6,] 5.406820e-04 -0.84837649
+    ##                  B         B0
+    ## [1,] -3.633598e-05 -0.3715540
+    ## [2,]  3.304476e-05 -0.3987971
+    ## [3,]  1.879178e-04 -0.5645635
+    ## [4,]  6.253014e-04 -0.9442796
+    ## [5,]  1.081024e-03 -1.0122108
+    ## [6,]  1.344669e-03 -1.0227078
 
 ``` r
 head(samples$samples2[,c(1,2)])
 ```
 
     ##      y[1] y[2]
-    ## [1,]    0    3
+    ## [1,]    0    2
     ## [2,]    0    0
-    ## [3,]    1    1
+    ## [3,]    2    4
     ## [4,]    0    0
-    ## [5,]    1    2
-    ## [6,]    0    1
+    ## [5,]    0    0
+    ## [6,]    0    0
 
 2: Radiocarbon-dated Event-Count Model
 ======================================
@@ -265,7 +251,7 @@ Up to this point, the model is just a variant of Bayesian Negative-Binomial (NB)
 
 First, we adjust the NB-regression model by adding a level to it---essentially, just creating probability models for the regression coefficients. The new model is then structured as follows:
 
-![Short Model](https://github.com/wccarleton/hirecm/wiki/Assets/latext_math_rec.svg)
+![Short Model](https://github.com/wccarleton/hirecm/wiki/Assets/latext_math_rec_2.svg)
 
 As you can see, the model now has two levels. At the top level (bottom few equations) there are probability models describing the distributions of hyperparameters. These hyperparameters are the regression parameters we want to estimate while accounting for chronological uncertainty in individual event times. The lower level (top few equations) contains regression models for each of `j` probable event-count sequences. These sequences will come from the RECE, but we first have to turn the sample of dates created in the first section above into calibrated radiocarbon dates.
 
@@ -297,12 +283,12 @@ head(c14post[[1]])
 ```
 
     ##      [,1]         [,2]
-    ## [1,] 5300 1.221549e-06
-    ## [2,] 5301 2.174555e-06
-    ## [3,] 5302 3.127561e-06
-    ## [4,] 5303 4.080568e-06
-    ## [5,] 5304 5.033574e-06
-    ## [6,] 5305 5.986581e-06
+    ## [1,] 4883 1.073364e-06
+    ## [2,] 4884 1.287960e-06
+    ## [3,] 4885 1.542447e-06
+    ## [4,] 4886 2.927440e-06
+    ## [5,] 4887 2.927440e-06
+    ## [6,] 4888 3.454438e-06
 
 The first column in the data-frame above is the year BP and the second is the density of the relevant calibrated radiocarbon date---a higher density indicates a more likely year for the given event. There are going to be 1000 of these 2-column matrices in the `c14post` list corresponding to the 1000 dates we randomly generated.
 
@@ -318,7 +304,7 @@ sample_date_range <- range(unlist(lapply(c14post,function(x)range(x[,1]))))
 sample_date_range
 ```
 
-    ## [1] 4859 6188
+    ## [1] 4859 6189
 
 It will be easier to produce the random samples of event times if we create a matrix of calibrated radiocarbon date densities aligned onto the grid. For this I created an approximation function that could conceivably resample (interpolate) any radiocarbon date density onto any grid, but in these examples (and those in the paper) the resolution of the grid (and the RECE) are the same as the resolution of the calibrated dates (i.e., annual).
 
@@ -340,13 +326,13 @@ c14_matrix <- calSampleApprox(c14post,sample_date_range[1],sample_date_range[2],
 head(c14_matrix[,1:10])
 ```
 
-    ##      [,1] [,2] [,3]         [,4] [,5]         [,6]         [,7] [,8] [,9] [,10]
-    ## [1,]    0    0    0 0.000000e+00    0 0.000000e+00 0.000000e+00    0    0     0
-    ## [2,]    0    0    0 0.000000e+00    0 0.000000e+00 0.000000e+00    0    0     0
-    ## [3,]    0    0    0 0.000000e+00    0 0.000000e+00 1.441771e-06    0    0     0
-    ## [4,]    0    0    0 0.000000e+00    0 0.000000e+00 3.236987e-06    0    0     0
-    ## [5,]    0    0    0 0.000000e+00    0 1.273185e-06 9.197554e-06    0    0     0
-    ## [6,]    0    0    0 1.689117e-06    0 2.297587e-06 1.552424e-05    0    0     0
+    ##      [,1] [,2] [,3] [,4] [,5] [,6] [,7] [,8] [,9] [,10]
+    ## [1,]    0    0    0    0    0    0    0    0    0     0
+    ## [2,]    0    0    0    0    0    0    0    0    0     0
+    ## [3,]    0    0    0    0    0    0    0    0    0     0
+    ## [4,]    0    0    0    0    0    0    0    0    0     0
+    ## [5,]    0    0    0    0    0    0    0    0    0     0
+    ## [6,]    0    0    0    0    0    0    0    0    0     0
 
 Then, we will build a data-frame to contain the RECE where each row corresponds to a single year in the grid and each column is going to be a single probable event-count sequence.
 
@@ -378,12 +364,12 @@ head(rece_sample[,1:10])
 ```
 
     ##      Dates 1 2 3 4 5 6 7 8 9
+    ## 1331  6189 0 0 0 0 0 0 0 0 0
     ## 1330  6188 0 0 0 0 0 0 0 0 0
     ## 1329  6187 0 0 0 0 0 0 0 0 0
     ## 1328  6186 0 0 0 0 0 0 0 0 0
     ## 1327  6185 0 0 0 0 0 0 0 0 0
     ## 1326  6184 0 0 0 0 0 0 0 0 0
-    ## 1325  6183 0 0 0 0 0 0 0 0 0
 
 *Nimble Model* We can now create and run the `nimble` model. As before, a `nimble` code object needs to be created. This object specifies a directed acyclic graph in which each node is variable that has been defined mathematically above (see the model specification at the beginning of this section). Since the core NB-model has been extended, there is now a top-level with hyperparameters (*B*, *B*0, *s**i**g**B*, *s**i**g**B*0) and lower level containing individual regression parameters that ultimately define the distribution for the repsonse variable---the individual members of the RECE we just created. So, the `nimble` model is specified like this:
 
@@ -470,10 +456,10 @@ nbModel_conf <- configureMCMC(nbModel)
     ## ===== Monitors =====
     ## thin = 1: B, B0, sigB, sigB0, p
     ## ===== Samplers =====
-    ## RW sampler (6752)
+    ## RW sampler (6802)
     ##   - sigB
     ##   - sigB0
-    ##   - p[]  (6650 elements)
+    ##   - p[]  (6700 elements)
     ##   - b[]  (50 elements)
     ##   - b0[]  (50 elements)
     ## conjugate sampler (2)
@@ -533,22 +519,22 @@ After another long wait for the simulation to finish, the variable `samples` wil
 head(samples$samples[,c(1,2)])
 ```
 
-    ##                  B           B0
-    ## [1,]  7.558507e-06 2.030306e-05
-    ## [2,]  4.800015e-07 4.009136e-05
-    ## [3,] -4.066632e-06 5.087391e-05
-    ## [4,] -6.995866e-06 6.196190e-05
-    ## [5,] -1.579012e-05 4.657239e-05
-    ## [6,] -2.453713e-05 7.919826e-05
+    ##                  B            B0
+    ## [1,]  3.525291e-06  3.543419e-06
+    ## [2,] -1.253209e-04  2.613664e-06
+    ## [3,] -2.193520e-04 -3.641724e-06
+    ## [4,] -2.083473e-04 -2.714215e-06
+    ## [5,] -2.040641e-04 -3.389622e-06
+    ## [6,] -2.132878e-04 -5.013167e-06
 
 ``` r
 head(samples$samples2[,c(1,2)])
 ```
 
     ##               b[1]          b[2]
-    ## [1,]  1.041697e-05 -2.688781e-06
-    ## [2,] -3.147475e-06 -2.131395e-05
-    ## [3,] -1.141708e-05 -1.667992e-05
-    ## [4,] -2.359480e-05 -1.706054e-05
-    ## [5,] -4.601376e-05 -2.776047e-05
-    ## [6,] -3.521196e-05 -1.248303e-05
+    ## [1,] -1.254945e-04 -1.089232e-05
+    ## [2,] -2.460973e-04 -3.307114e-05
+    ## [3,] -2.663867e-04 -2.590766e-04
+    ## [4,] -3.487034e-04 -2.929982e-04
+    ## [5,] -3.046534e-04 -1.019670e-04
+    ## [6,] -4.373427e-05 -2.739021e-04
