@@ -65,8 +65,6 @@ ggplot(data=event_counts) +
     theme(text = element_text(family="Times", size=12))
 ```
 
-![Simulated Event-Count Data](https://github.com/wccarleton/hirecm/wiki/Replication_files/figure-markdown_github/EventCountPlot-1.png)
-
 ## Nimble Model
 As desceribed in the paper, the proposed model is based on a Negative-Binomial regression. That core model has the following form:
 
