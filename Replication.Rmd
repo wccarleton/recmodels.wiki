@@ -21,7 +21,7 @@ library(ggpubr)
 ```
 
 ## Simulate Data
-Then, we need to simulate some response data. For this demo, we will use a simple monotonic (exponential) increasing process. We will  pass that process to R's `sample()` function as the 'prob' argument. The idea is to use the function to weight the probability that a given date (year BP) will be randomly drawn from all of the possible dates in a predetermined range. These dates will then constitute the sample used in the rest of the analyses.
+Then, we need to simulate some response data. For this demo, we will use a simple monotonic (exponential) increasing process. We will pass that process to R's `sample()` function as the 'prob' argument. The idea is to use the function to weight the probability that a given date (year BP) will be randomly drawn from all of the possible dates in a predetermined range. These dates will then constitute the sample used in the rest of the analyses.
 
 Some parameters need to be chosen. For consistency, we can use the same settings here, but other options could be explored, obviously. The first parameter is the rate of increase for the monotonic function. In the paper that rate was labelled $\beta$ and set at $\pm 0.004$---of course, in R the Greek letter wasn't used; it's just $B$ in the code below. The next parameter is the length of the span of time for the response data, which was set at $1000$ years. Then, a start date was chosen at random from between $40000$ and $2000$ BP. This range was used to keep the simulated data well away from the ends of the radiocarbon calibration curve. The start date used in the paper was $6000$ BP, which meant the end was $5001$ BP. The last parameter is the number of dates to sample, which was set at $1000$.
 
@@ -46,9 +46,17 @@ event_counts$YBP <- as.numeric(levels(event_counts$YBP))
 event_counts$Count <- as.numeric(event_counts$Count)
 ```
 
+Next, we need to expand the `event_counts` dataframe to include all of the years in which the count should be zero. These zeros are simply a function of random sampling, but they need to be included so that the simulated time grid is consistent. They were only excluded above because of the way we collated the data using existing R functions. In addition, we should create a `Time` variable that represents the passage of time instead of calendar years Before Present. The reasoning here being that years BP increase going backwards in time, which can easily lead to confusion. The following lines of code can be used to make these adjustments:\
+
+```{r}
+event_counts <- merge(data.frame(YBP=start:(end+1)),event_counts,by=1,all=T)
+event_counts[which(is.na(event_counts[,2])),2] <- 0
+event_counts$Time <- rev(1:span)
+```
+
 Before going on, we can plot the event-count series and make sure it's increasing with time as expected:
 
-```{r label="EventCountPlot",include = FALSE}
+```{r label="EventCountPlot"}
 ggplot(data=event_counts) +
     geom_col(mapping=aes(y=Count,x=YBP),position="identity",alpha=0.8,colour=NA) +
     labs(y="Count",x="Year BP") +
@@ -131,7 +139,7 @@ In particular, we want to add a set of MCMC monitors for the `y` variable, which
 nbModel_conf$addMonitors2(c("y"))
 ```
 
-We also want to change the samplers in the MCMC. It has been found that using a more advanced sampler is better for models that have parameters that are correlated. This is generally going to be the case in many regression models because the terms in the regression can potentially trade off to get similar results (a bigger intercept can compensate for a smaller covariate regression coefficient). Correlated parameters can lead to really inefficient sampling and for some models this can mean the MCMC never seems to converge on stable posterior estimates. So, it's a good idea to group parameters that are likely to be correlated. `Nimble` would do this automatically with some parameters (like regression coefficients including an intercept term) if they have been declared in a certain way. In this code, however, we declared regression parameters above individually and have to group them manually. The `Nimble` team have found that an adaptive factor slice sampler can drastically improve sampling for correlated parameters, so we will use it here. (Note that the samplers for relevant parameters have to be removed first because `Nimble` automatically sets up samplers when the MCMC is configured)
+We also want to change the samplers in the MCMC. It has been found that using a more advanced sampler is better for models that have parameters that are correlated. This is generally going to be the case in many regression models because the terms in the regression can potentially trade off to get similar results (a bigger intercept can compensate for a smaller covariate regression coefficient). Correlated parameters can lead to really inefficient sampling and for some models this can mean the MCMC never seems to converge on stable posterior estimates even after very large numbers if iterations. So, it's a good idea to group parameters that are likely to be correlated. `Nimble` would do this automatically with some parameters (like regression coefficients including an intercept term) if they have been declared in a certain way. In this code, however, we declared regression parameters above individually and have to group them manually. The `Nimble` team have found that an adaptive factor slice sampler can drastically improve sampling for correlated parameters, so we will use it here. (Note that the samplers for relevant parameters have to be removed first because `Nimble` automatically sets up samplers when the MCMC is configured)
 
 ```{r}
 nbModel_conf$removeSamplers(c("B","B0"))
@@ -192,6 +200,7 @@ library(ggpubr)
 Using functions from the `clam` package, the simulated calendar dated event series created in the first section can be turned into corresponding radiocarbon dates and then calibrated. We will use `lapply()` to create a list of calibrated radiocarbon date densities evaluated at an annual resolution. The function `calBP.14C` takes a calendar date (i.e., and event time with no chronological uncertainty measured in real calendar years) and returns a date in radiocarbon years with an uncertainty value---it's a normally distributed measurement. The `calibrate` function then takes a radiocarbon date (mean and error) and returns the corresponding calibrated date density sampled annually (the function comes with many optional parameters and interested readers should see the [Clam](http://www.chrono.qub.ac.uk/blaauw/clam.html) manual).
 
 *Get and Calibrate Radiocarbon Dates*
+
 ```
 simc14 <- t(sapply(simdates,calBP.14C))
 c14post <- lapply(1:Ndates,function(x)calibrate(simc14[x,1],simc14[x,2],graph=F)$calib)
@@ -210,6 +219,7 @@ head(c14post[[1]])
 The first column in the data-frame above is the year BP and the second is the density of the relevant calibrated radiocarbon date---a higher density indicates a more likely year for the given event. There are going to be $1000$ of these 2-column matrices in the `c14post` list corresponding to the $1000$ dates we randomly generated.
 
 *Build a RECE*
+
 Next we need to use the list of calibrated radiocarbon dates to produce the RECE. The basic idea is to sample the radiocarbon dates (i.e., select at random a year) in proportion to the level of the relevant calibrated date densities and then construct a count-sequence based on the sampled dates. This sampling process will be repeated some number of times to create an ensemble of probable count sequnces that reflects our uncertainty about the timing of the individual events. In the following example, we'll create a RECE with $1000$ probable sequences and store it in a matrix. To make things simpler, the individual dates all need to be sampled onto the same temporal sequence (1-dimenional temporal grid).
 
 To create the grid this, we need to define the interval of time that the grid will cover and the grid's temporal resolution. The dates in the `c14post` list have an annual resolution and we can determine the maximum temporal span of all the dates with R's `range` function nested inside a vectorized loop with another `range` function applied to the final list of ranges:
