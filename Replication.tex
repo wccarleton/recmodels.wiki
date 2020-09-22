@@ -1,0 +1,1064 @@
+\documentclass[]{article}
+\usepackage{lmodern}
+\usepackage{amssymb,amsmath}
+\usepackage{ifxetex,ifluatex}
+\usepackage{fixltx2e} % provides \textsubscript
+\ifnum 0\ifxetex 1\fi\ifluatex 1\fi=0 % if pdftex
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else % if luatex or xelatex
+  \ifxetex
+    \usepackage{mathspec}
+  \else
+    \usepackage{fontspec}
+  \fi
+  \defaultfontfeatures{Ligatures=TeX,Scale=MatchLowercase}
+\fi
+% use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+% use microtype if available
+\IfFileExists{microtype.sty}{%
+\usepackage[]{microtype}
+\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\PassOptionsToPackage{hyphens}{url} % url is loaded by hyperref
+\usepackage[unicode=true]{hyperref}
+\hypersetup{
+            pdftitle={Radiocarbon-dated Event Count Model Replication Document},
+            pdfborder={0 0 0},
+            breaklinks=true}
+\urlstyle{same}  % don't use monospace font for urls
+\usepackage[margin=1in]{geometry}
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.77,0.63,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\usepackage{graphicx,grffile}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+\IfFileExists{parskip.sty}{%
+\usepackage{parskip}
+}{% else
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+}
+\setlength{\emergencystretch}{3em}  % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{0}
+% Redefines (sub)paragraphs to behave more like sections
+\ifx\paragraph\undefined\else
+\let\oldparagraph\paragraph
+\renewcommand{\paragraph}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+\let\oldsubparagraph\subparagraph
+\renewcommand{\subparagraph}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+
+% set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+
+
+\title{Radiocarbon-dated Event Count Model Replication Document}
+\author{}
+\date{\vspace{-2.5em}}
+
+\begin{document}
+\maketitle
+
+The code below replicates two of the analyses described in
+``\href{https://osf.io/preprints/socarxiv/mvt3b/}{Evaluating Bayesian
+Radiocarbon-dated Event-Count {[}REC{]} Models for the study of
+long-term human and environmental processeses}.'' The first analysis
+involves reponse data (event-counts based on randomly generated dates in
+years BP) that have no chronological error while the second involves a
+full multi-level model for the same data with chronological uncertainty.
+All other analyses described in the paper just referenced can be run
+using the same general process.
+
+\section{1: No Chronological Error}\label{no-chronological-error}
+
+In this section, we run a simple Bayesian Negative-Binomial model that
+does not account for chronological uncertainty. The objective is to
+ensure the model proposed in the paper can be used to correctly estimate
+a target parameter when there is no chronological uncertainty in the
+response data.
+
+\subsection{R Requirements}\label{r-requirements}
+
+First, we need to load required R libraries.
+
+\emph{Libraries}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{library}\NormalTok{(nimble)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## nimble version 0.9.1 is loaded.
+## For more information on NIMBLE and a User Manual,
+## please visit http://R-nimble.org.
+\end{verbatim}
+
+\begin{verbatim}
+## 
+## Attaching package: 'nimble'
+\end{verbatim}
+
+\begin{verbatim}
+## The following object is masked from 'package:stats':
+## 
+##     simulate
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{library}\NormalTok{(ggplot2)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Keep up to date with changes at https://www.tidyverse.org/blog/
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{library}\NormalTok{(ggpubr)}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{Simulate Data}\label{simulate-data}
+
+Then, we need to simulate some response data. For this demo, we will use
+a simple monotonic (exponential) increasing process. We will pass that
+process to R's \texttt{sample()} function as the `prob' argument. The
+idea is to use the function to weight the probability that a given date
+(year BP) will be randomly drawn from all of the possible dates in a
+predetermined range. These dates will then constitute the sample used in
+the rest of the analyses.
+
+Some parameters need to be chosen. For consistency, we can use the same
+settings here, but other options could be explored, obviously. The first
+parameter is the rate of increase for the monotonic function. In the
+paper that rate was labelled \(\beta\) and set at \(\pm 0.004\)---of
+course, in R the Greek letter wasn't used; it's just \(B\) in the code
+below. The next parameter is the length of the span of time for the
+response data, which was set at \(1000\) years. Then, a start date was
+chosen at random from between \(40000\) and \(2000\) BP. This range was
+used to keep the simulated data well away from the ends of the
+radiocarbon calibration curve. The start date used in the paper was
+\(6000\) BP, which meant the end was \(5001\) BP. The last parameter is
+the number of dates to sample, which was set at \(1000\).
+
+\emph{Parameters}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{B <-}\StringTok{ }\FloatTok{0.004}
+\NormalTok{span =}\StringTok{ }\DecValTok{1000}
+\NormalTok{Ndates =}\StringTok{ }\DecValTok{1000}
+\NormalTok{start =}\StringTok{ }\DecValTok{6000}
+\NormalTok{end =}\StringTok{ }\DecValTok{5001}
+\end{Highlighting}
+\end{Shaded}
+
+With the necessary parameters set, we can evaluate the montonic process
+and pass it to the \texttt{sample()} function in order to generate a
+random sample of dates (years BP). These dates are simulated event
+times, which we can then count per unit of time (years, in this case) in
+order to create count-based time-series for exploring REC models.
+
+\emph{Simulate Calendar Dates}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{prob_fun <-}\StringTok{ }\KeywordTok{exp}\NormalTok{(}\DecValTok{0}\OperatorTok{:}\NormalTok{(span}\DecValTok{-1}\NormalTok{) }\OperatorTok{*}\StringTok{ }\NormalTok{B)}
+\NormalTok{simdates <-}\StringTok{ }\KeywordTok{sample}\NormalTok{(}\DataTypeTok{x=}\NormalTok{start}\OperatorTok{:}\NormalTok{end,}\DataTypeTok{size=}\NormalTok{Ndates,}\DataTypeTok{replace=}\NormalTok{T,}\DataTypeTok{prob=}\NormalTok{prob_fun)}
+\NormalTok{event_counts <-}\StringTok{ }\KeywordTok{as.data.frame}\NormalTok{(}\KeywordTok{table}\NormalTok{(simdates))}
+\KeywordTok{names}\NormalTok{(event_counts) <-}\StringTok{ }\KeywordTok{c}\NormalTok{(}\StringTok{"YBP"}\NormalTok{,}\StringTok{"Count"}\NormalTok{)}
+\NormalTok{event_counts}\OperatorTok{$}\NormalTok{YBP <-}\StringTok{ }\KeywordTok{as.numeric}\NormalTok{(}\KeywordTok{levels}\NormalTok{(event_counts}\OperatorTok{$}\NormalTok{YBP))}
+\NormalTok{event_counts}\OperatorTok{$}\NormalTok{Count <-}\StringTok{ }\KeywordTok{as.numeric}\NormalTok{(event_counts}\OperatorTok{$}\NormalTok{Count)}
+\end{Highlighting}
+\end{Shaded}
+
+Next, we need to expand the \texttt{event\_counts} dataframe to include
+all of the years in which the count should be zero. These zeros are
+simply a function of random sampling, but they need to be included so
+that the simulated time grid is consistent. They were only excluded
+above because of the way we collated the data using existing R
+functions. In addition, we should create a \texttt{Time} variable that
+represents the passage of time instead of calendar years Before Present.
+The reasoning here being that years BP increase going backwards in time,
+which can easily lead to confusion. The following lines of code can be
+used to make these adjustments:\\
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{event_counts <-}\StringTok{ }\KeywordTok{merge}\NormalTok{(}\KeywordTok{data.frame}\NormalTok{(}\DataTypeTok{YBP=}\NormalTok{start}\OperatorTok{:}\NormalTok{(end}\OperatorTok{+}\DecValTok{1}\NormalTok{)),event_counts,}\DataTypeTok{by=}\DecValTok{1}\NormalTok{,}\DataTypeTok{all=}\NormalTok{T)}
+\NormalTok{event_counts[}\KeywordTok{which}\NormalTok{(}\KeywordTok{is.na}\NormalTok{(event_counts[,}\DecValTok{2}\NormalTok{])),}\DecValTok{2}\NormalTok{] <-}\StringTok{ }\DecValTok{0}
+\NormalTok{event_counts}\OperatorTok{$}\NormalTok{Time <-}\StringTok{ }\KeywordTok{rev}\NormalTok{(}\DecValTok{1}\OperatorTok{:}\NormalTok{span)}
+\end{Highlighting}
+\end{Shaded}
+
+Before going on, we can plot the event-count series and make sure it's
+increasing with time as expected:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{ggplot}\NormalTok{(}\DataTypeTok{data=}\NormalTok{event_counts) }\OperatorTok{+}
+\StringTok{    }\KeywordTok{geom_col}\NormalTok{(}\DataTypeTok{mapping=}\KeywordTok{aes}\NormalTok{(}\DataTypeTok{y=}\NormalTok{Count,}\DataTypeTok{x=}\NormalTok{YBP),}\DataTypeTok{position=}\StringTok{"identity"}\NormalTok{,}\DataTypeTok{alpha=}\FloatTok{0.8}\NormalTok{,}\DataTypeTok{colour=}\OtherTok{NA}\NormalTok{) }\OperatorTok{+}
+\StringTok{    }\KeywordTok{labs}\NormalTok{(}\DataTypeTok{y=}\StringTok{"Count"}\NormalTok{,}\DataTypeTok{x=}\StringTok{"Year BP"}\NormalTok{) }\OperatorTok{+}
+\StringTok{    }\KeywordTok{xlim}\NormalTok{(}\KeywordTok{c}\NormalTok{(start,end)) }\OperatorTok{+}
+\StringTok{    }\KeywordTok{theme_minimal}\NormalTok{() }\OperatorTok{+}
+\StringTok{    }\KeywordTok{theme}\NormalTok{(}\DataTypeTok{text =} \KeywordTok{element_text}\NormalTok{(}\DataTypeTok{family=}\StringTok{"Times"}\NormalTok{, }\DataTypeTok{size=}\DecValTok{12}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Warning: Removed 2 rows containing missing values (geom_col).
+\end{verbatim}
+
+\includegraphics{Replication_files/figure-latex/EventCountPlot-1.pdf}
+
+\subsection{Nimble Model}\label{nimble-model}
+
+As desceribed in the paper, the proposed model is based on a
+Negative-Binomial regression. That core model has the following form:
+
+\begin{figure}
+\centering
+\includegraphics{https://github.com/wccarleton/hirecm/wiki/Assets/latext_math_rec.svg}
+\caption{Short Model}
+\end{figure}
+
+The parameter \(r\) in the second equation is the regression function
+and we are trying to estimate \(\beta\), which we set above to
+\(0.004\). To estimate the model's parameters, we will use the R package
+\href{https://r-nimble.org/}{Nimble}---a package for writing Bayesian
+models and estimating their parameters with MCMC. I suggest you read
+through the documentation on that project's website since this is not
+intended to be a tutorial.
+
+First, we need to set up the \texttt{Nimble} model.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{nbCode <-}\StringTok{ }\KeywordTok{nimbleCode}\NormalTok{(\{}
+\NormalTok{   B0 }\OperatorTok{~}\StringTok{ }\KeywordTok{dnorm}\NormalTok{(}\DataTypeTok{mean=}\DecValTok{0}\NormalTok{,}\DataTypeTok{sd=}\DecValTok{100}\NormalTok{)}
+\NormalTok{   B }\OperatorTok{~}\StringTok{ }\KeywordTok{dnorm}\NormalTok{(}\DataTypeTok{mean=}\DecValTok{0}\NormalTok{,}\DataTypeTok{sd=}\DecValTok{100}\NormalTok{)}
+   \ControlFlowTok{for}\NormalTok{ (n }\ControlFlowTok{in} \DecValTok{1}\OperatorTok{:}\NormalTok{N) \{}
+\NormalTok{      r[n] <-}\StringTok{ }\KeywordTok{exp}\NormalTok{(B0 }\OperatorTok{+}\StringTok{ }\NormalTok{X[n] }\OperatorTok{*}\StringTok{ }\NormalTok{B)}
+\NormalTok{      p[n] }\OperatorTok{~}\StringTok{ }\KeywordTok{dunif}\NormalTok{(}\FloatTok{1e-10}\NormalTok{,}\DecValTok{1}\FloatTok{-1e-10}\NormalTok{)}
+\NormalTok{      Y[n] }\OperatorTok{~}\StringTok{ }\KeywordTok{dnegbin}\NormalTok{(}\DataTypeTok{size=}\NormalTok{r[n],}\DataTypeTok{prob=}\NormalTok{p[n])}
+\NormalTok{      y[n] }\OperatorTok{~}\StringTok{ }\KeywordTok{dnegbin}\NormalTok{(}\DataTypeTok{size=}\NormalTok{r[n],}\DataTypeTok{prob=}\NormalTok{p[n])}
+\NormalTok{   \}}
+\NormalTok{\})}
+\end{Highlighting}
+\end{Shaded}
+
+Nimble is an excellent tool, but it takes some getting used to because
+it requires inputs that can be very un-R-like. The code block above is
+used to establish \texttt{nodes} in a directed acyclic graph structure
+that will be used in an MCMC simulation. The declarations each create a
+node and the \texttt{\textasciitilde{}} function assigns stochastic
+nodes while the \texttt{\textless{}-} function assigns deterministic
+ones. Any variable, like \texttt{X} or \texttt{N} above, that hasn't
+been declared will have to be passed into the \texttt{Nimble} functions
+before the MCMC is run.
+
+The loop in the code block is repeatedly assigning distributions---like
+the uniform (\texttt{dunif}) and Negative-Binomial
+(\texttt{dnegbin})---to nodes in the graph. As you can see, the model
+(graph) will have one \texttt{B0} node, one \texttt{B} node, n
+\texttt{r} nodes, n \texttt{p} nodes, and so on all corresponding to the
+mathematical specification of the model given earlier. At this point,
+nothing has happened other than defining nodes and establishing the
+structure of the graph. The \texttt{Y} nodes will contain data (event
+counts), while all other stochastic nodes will be repeatedly resampled
+during the MCMC. The only deterministic node will also have its value
+changed throughout the simulation, of course, as the values for
+\texttt{B0} and \texttt{B} are randomly sampled. The \texttt{y} nodes
+were included because we want to look at the posterior predictive
+distribution---these allow us to estimate Bayesian credible intervals
+for the regression function.
+
+Now we can set some variables that \texttt{Nimble} will use:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{Y <-}\StringTok{ }\KeywordTok{rev}\NormalTok{(event_counts}\OperatorTok{$}\NormalTok{Count)}
+\NormalTok{N <-}\StringTok{ }\KeywordTok{length}\NormalTok{(Y)}
+\NormalTok{X <-}\StringTok{ }\DecValTok{0}\OperatorTok{:}\NormalTok{(N }\OperatorTok{-}\StringTok{ }\DecValTok{1}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+The \texttt{Y} vector needed to be reversed because the calendar dates
+are all in years BP, which means they would be ordered in reverse-time
+by R going from the smallest value (most recent date) to the largest
+value (oldest date). We want them to line up with the passage of time
+(\texttt{X}) going in the correct direction. We can also reduce the
+impact of rounding/precision errors caused by using the log-link
+function (having the regression function in the exponent of \(e\)) by
+shifting the start date from \(6000\) BP to \(0\)---the rate parameter
+(\(\beta\)) in question is a rate in time, meaning that the calendar
+value (e.g., 6000 BP) isn't relevant; a year is a year regardless of
+when in the calendar it occurs.
+
+The rest of this code is setting parameters to be passed to
+\texttt{Nimble} in order to build the model given the specification
+above and setup the MCMC.
+
+This block creates a nimble model object:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{nbData <-}\StringTok{ }\KeywordTok{list}\NormalTok{(}\DataTypeTok{Y=}\NormalTok{Y,}
+                \DataTypeTok{X=}\NormalTok{X)}
+
+\NormalTok{nbConsts <-}\StringTok{ }\KeywordTok{list}\NormalTok{(}\DataTypeTok{N=}\NormalTok{N)}
+
+\NormalTok{nbInits <-}\StringTok{ }\KeywordTok{list}\NormalTok{(}\DataTypeTok{B=}\DecValTok{0}\NormalTok{,}
+                \DataTypeTok{B0=}\DecValTok{0}\NormalTok{)}
+
+\NormalTok{nbModel <-}\StringTok{ }\KeywordTok{nimbleModel}\NormalTok{(}\DataTypeTok{code=}\NormalTok{nbCode,}
+                        \DataTypeTok{data=}\NormalTok{nbData,}
+                        \DataTypeTok{inits=}\NormalTok{nbInits,}
+                        \DataTypeTok{constants=}\NormalTok{nbConsts)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## defining model...
+\end{verbatim}
+
+\begin{verbatim}
+## building model...
+\end{verbatim}
+
+\begin{verbatim}
+## setting data and initial values...
+\end{verbatim}
+
+\begin{verbatim}
+## running calculate on model (any error reports that follow may simply reflect missing values in model variables) ... 
+## checking model sizes and dimensions... This model is not fully initialized. This is not an error. To see which variables are not initialized, use model$initializeInfo(). For more information on model initialization, see help(modelInitialization).
+## model building finished.
+\end{verbatim}
+
+This line then compiles the \texttt{Nimble} model to C++ code. Doing
+this massively accelerates the runtime.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{C_nbModel <-}\StringTok{ }\KeywordTok{compileNimble}\NormalTok{(nbModel, }\DataTypeTok{showCompilerOutput =} \OtherTok{FALSE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## compiling... this may take a minute. Use 'showCompilerOutput = TRUE' to see C++ compilation details.
+\end{verbatim}
+
+\begin{verbatim}
+## compilation finished.
+\end{verbatim}
+
+Next, we configure the MCMC provided by \texttt{Nimble}:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{nbModel_conf <-}\StringTok{ }\KeywordTok{configureMCMC}\NormalTok{(nbModel)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## ===== Monitors =====
+## thin = 1: B0, B, p
+## ===== Samplers =====
+## RW sampler (1002)
+##   - B0
+##   - B
+##   - p[]  (1000 elements)
+## posterior_predictive sampler (1000)
+##   - y[]  (1000 elements)
+\end{verbatim}
+
+In particular, we want to add a set of MCMC monitors for the \texttt{y}
+variable, which will allow us to estimate predictive error (posterior
+credible intervals) for the regression model. Other variables in the
+model specification are monitored by default, but which variables are
+monitored and output after the model has run can be changed (see the
+\href{https://r-nimble.org/documentation-2}{Nimble} documentation).
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{nbModel_conf}\OperatorTok{$}\KeywordTok{addMonitors2}\NormalTok{(}\KeywordTok{c}\NormalTok{(}\StringTok{"y"}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## thin = 1: B0, B, p
+## thin2 = 1: y
+\end{verbatim}
+
+We also want to change the samplers in the MCMC. It has been found that
+using a more advanced sampler is better for models that have parameters
+that are correlated. This is generally going to be the case in many
+regression models because the terms in the regression can potentially
+trade off to get similar results (a bigger intercept can compensate for
+a smaller covariate regression coefficient). Correlated parameters can
+lead to really inefficient sampling and for some models this can mean
+the MCMC never seems to converge on stable posterior estimates even
+after very large numbers if iterations. So, it's a good idea to group
+parameters that are likely to be correlated. \texttt{Nimble} would do
+this automatically with some parameters (like regression coefficients
+including an intercept term) if they have been declared in a certain
+way. In this code, however, we declared regression parameters above
+individually and have to group them manually. The \texttt{Nimble} team
+have found that an adaptive factor slice sampler can drastically improve
+sampling for correlated parameters, so we will use it here. (Note that
+the samplers for relevant parameters have to be removed first because
+\texttt{Nimble} automatically sets up samplers when the MCMC is
+configured)
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{nbModel_conf}\OperatorTok{$}\KeywordTok{removeSamplers}\NormalTok{(}\KeywordTok{c}\NormalTok{(}\StringTok{"B"}\NormalTok{,}\StringTok{"B0"}\NormalTok{))}
+\NormalTok{nbModel_conf}\OperatorTok{$}\KeywordTok{addSampler}\NormalTok{(}\DataTypeTok{target=}\KeywordTok{c}\NormalTok{(}\StringTok{"B"}\NormalTok{,}\StringTok{"B0"}\NormalTok{),}\DataTypeTok{type=}\StringTok{"AF_slice"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+Now we build the MCMC and compile it to C++ code as well:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{nbModelMCMC <-}\StringTok{ }\KeywordTok{buildMCMC}\NormalTok{(nbModel_conf,}\DataTypeTok{thin=}\DecValTok{1}\NormalTok{,}\DataTypeTok{enableWAIC =} \OtherTok{TRUE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Monitored nodes are valid for WAIC
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{C_nbModelMCMC <-}\StringTok{ }\KeywordTok{compileNimble}\NormalTok{(nbModelMCMC,}\DataTypeTok{project=}\NormalTok{nbModel)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## compiling... this may take a minute. Use 'showCompilerOutput = TRUE' to see C++ compilation details.
+\end{verbatim}
+
+\begin{verbatim}
+## compilation finished.
+\end{verbatim}
+
+Then, we set the number of iterations and the random seed (to make the
+output reproducible):
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{niter=}\DecValTok{100}
+\KeywordTok{set.seed}\NormalTok{(}\DecValTok{1}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+It should be noted that the actual number of iterations needed scales in
+some way with \texttt{N} and getting good, stable, unbiased samples
+(MCMC chains) of the relevant model posteriors required hundreds of
+thousands of iterations---this replication document only involved
+\(100\) for demonstrative purposes.
+
+Lastly, we run the MCMC and store the MCMC chains (monitored variables)
+as a matrix in the variable \texttt{samples}:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{samples <-}\StringTok{ }\KeywordTok{runMCMC}\NormalTok{(C_nbModelMCMC, }\DataTypeTok{niter=}\NormalTok{niter)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## running chain 1...
+\end{verbatim}
+
+\begin{verbatim}
+## |-------------|-------------|-------------|-------------|
+## |-------------------------------------------------------|
+\end{verbatim}
+
+After a long wait for the simulation to finish, the variable
+\texttt{samples} will be a list. The list contains two elemenets, each
+of which are a matrix with MCMC chains in them. The columns of the
+matrix contain the monitored model variables and the rows contain values
+of the simulation for each iteration. Given the specification set out
+above, the first list element of \texttt{samples}
+(\texttt{samples\$samples}) contains the matrix of MCMC chains for the
+variables \texttt{B0}, \texttt{B}, and \texttt{p}, while the second
+element (\texttt{samples\$samples2}) contains the matrix of MCMC chains
+for the variable \texttt{y}.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{head}\NormalTok{(samples}\OperatorTok{$}\NormalTok{samples[,}\KeywordTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{,}\DecValTok{2}\NormalTok{)])}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##                  B         B0
+## [1,] -1.651157e-05 -0.3496313
+## [2,]  3.441479e-04 -0.6246550
+## [3,]  4.480247e-04 -0.6651491
+## [4,]  4.959223e-04 -0.6902533
+## [5,]  8.291818e-04 -0.8089559
+## [6,]  8.547622e-04 -0.9424305
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{head}\NormalTok{(samples}\OperatorTok{$}\NormalTok{samples2[,}\KeywordTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{,}\DecValTok{2}\NormalTok{)])}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##      y[1] y[2]
+## [1,]    0    3
+## [2,]    0    0
+## [3,]    0    1
+## [4,]    0    0
+## [5,]    0    2
+## [6,]    0    1
+\end{verbatim}
+
+\section{2: Radiocarbon-dated Event-Count
+Model}\label{radiocarbon-dated-event-count-model}
+
+Up to this point, the model is just a variant of Bayesian
+Negative-Binomial (NB) regression with parameters estimated by MCMC
+simulation. The only novelty is that the \texttt{p} parameter is allowed
+to vary for every observation in the event-count sequence---which may,
+in fact, not be that novel in other domains (I haven't looked deeply
+into it outside of palaeo science). The point is to then add a level to
+this model that allows us to account for chronological uncertainty in
+event times. So, in this section, we introduce chronological uncertainty
+by 1) extending the regression model, 2) turning the calendar dated
+count series into a set of calibrated radiocarbon dates, 3) building an
+ensemble of probable of event-count sequences to use in the extended
+model, 3) and building the corresponding \texttt{Nimble} model.
+
+First, we adjust the NB-regression model by adding a level to
+it---essentially, just creating probability models for the regression
+coefficients. The new model is then structured as follows:
+
+\begin{figure}
+\centering
+\includegraphics{https://github.com/wccarleton/hirecm/wiki/Assets/latext_math_rec_2.svg}
+\caption{Short Model}
+\end{figure}
+
+As you can see, the model now has two levels. At the top level (bottom
+few equations) there are probability models describing the distributions
+of hyperparameters. These hyperparameters are the regression parameters
+we want to estimate while accounting for chronological uncertainty in
+individual event times. The lower level (top few equations) contains
+regression models for each of \texttt{j} probable event-count sequences.
+These sequences will come from the RECE, but we first have to turn the
+sample of dates created in the first section above into calibrated
+radiocarbon dates.
+
+\subsection{R Requirements}\label{r-requirements-1}
+
+Again, we need to make sure we have loaded the required R libraries.
+
+\emph{Libraries}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{library}\NormalTok{(clam)}
+\KeywordTok{library}\NormalTok{(nimble)}
+\KeywordTok{library}\NormalTok{(ggplot2)}
+\KeywordTok{library}\NormalTok{(ggpubr)}
+\end{Highlighting}
+\end{Shaded}
+
+Using functions from the \texttt{clam} package, the simulated calendar
+dated event series created in the first section can be turned into
+corresponding radiocarbon dates and then calibrated. We will use
+\texttt{lapply()} to create a list of calibrated radiocarbon date
+densities evaluated at an annual resolution. The function
+\texttt{calBP.14C} takes a calendar date (i.e., and event time with no
+chronological uncertainty measured in real calendar years) and returns a
+date in radiocarbon years with an uncertainty value---it's a normally
+distributed measurement. The \texttt{calibrate} function then takes a
+radiocarbon date (mean and error) and returns the corresponding
+calibrated date density sampled annually (the function comes with many
+optional parameters and interested readers should see the
+\href{http://www.chrono.qub.ac.uk/blaauw/clam.html}{Clam} manual).
+
+\emph{Get and Calibrate Radiocarbon Dates}
+
+\begin{verbatim}
+simc14 <- t(sapply(simdates,calBP.14C))
+c14post <- lapply(1:Ndates,function(x)calibrate(simc14[x,1],simc14[x,2],graph=F)$calib)
+\end{verbatim}
+
+The first of these densities (calibrated radiocarbon dates) looks like
+this:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{head}\NormalTok{(c14post[[}\DecValTok{1}\NormalTok{]])}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##      [,1]         [,2]
+## [1,] 5313 1.278875e-06
+## [2,] 5314 1.700657e-06
+## [3,] 5315 2.122439e-06
+## [4,] 5316 4.833928e-05
+## [5,] 5317 9.455611e-05
+## [6,] 5318 1.407730e-04
+\end{verbatim}
+
+The first column in the data-frame above is the year BP and the second
+is the density of the relevant calibrated radiocarbon date---a higher
+density indicates a more likely year for the given event. There are
+going to be \(1000\) of these 2-column matrices in the \texttt{c14post}
+list corresponding to the \(1000\) dates we randomly generated.
+
+\emph{Build a RECE}
+
+Next we need to use the list of calibrated radiocarbon dates to produce
+the RECE. The basic idea is to sample the radiocarbon dates (i.e.,
+select at random a year) in proportion to the level of the relevant
+calibrated date densities and then construct a count-sequence based on
+the sampled dates. This sampling process will be repeated some number of
+times to create an ensemble of probable count sequnces that reflects our
+uncertainty about the timing of the individual events. In the following
+example, we'll create a RECE with \(1000\) probable sequences and store
+it in a matrix. To make things simpler, the individual dates all need to
+be sampled onto the same temporal sequence (1-dimenional temporal grid).
+
+To create the grid this, we need to define the interval of time that the
+grid will cover and the grid's temporal resolution. The dates in the
+\texttt{c14post} list have an annual resolution and we can determine the
+maximum temporal span of all the dates with R's \texttt{range} function
+nested inside a vectorized loop with another \texttt{range} function
+applied to the final list of ranges:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{resolution <-}\StringTok{ }\DecValTok{1}
+\NormalTok{sample_date_range <-}\StringTok{ }\KeywordTok{range}\NormalTok{(}\KeywordTok{unlist}\NormalTok{(}\KeywordTok{lapply}\NormalTok{(c14post,}\ControlFlowTok{function}\NormalTok{(x)}\KeywordTok{range}\NormalTok{(x[,}\DecValTok{1}\NormalTok{]))))}
+\NormalTok{sample_date_range}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## [1] 4859 6256
+\end{verbatim}
+
+It will be easier to produce the random samples of event times if we
+create a matrix of calibrated radiocarbon date densities aligned onto
+the grid. For this I created an approximation function that could
+conceivably resample (interpolate) any radiocarbon date density onto any
+grid, but in these examples (and those in the paper) the resolution of
+the grid (and the RECE) are the same as the resolution of the calibrated
+dates (i.e., annual).
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{calSampleApprox <-}\StringTok{ }\ControlFlowTok{function}\NormalTok{(x,t1,t2,r)\{}
+\NormalTok{    n <-}\StringTok{ }\KeywordTok{length}\NormalTok{(x)}
+\NormalTok{    funs <-}\StringTok{ }\KeywordTok{lapply}\NormalTok{(x,approxfun)}
+\NormalTok{    y_list <-}\StringTok{ }\KeywordTok{lapply}\NormalTok{(}\DecValTok{1}\OperatorTok{:}\NormalTok{n,}\ControlFlowTok{function}\NormalTok{(j)funs[[j]](}\KeywordTok{seq}\NormalTok{(t1,t2,r)))}
+\NormalTok{    y_mat <-}\StringTok{ }\KeywordTok{do.call}\NormalTok{(cbind,y_list)}
+\NormalTok{    y_mat[}\KeywordTok{which}\NormalTok{(}\KeywordTok{is.na}\NormalTok{(y_mat))] <-}\StringTok{ }\DecValTok{0}
+    \KeywordTok{return}\NormalTok{(y_mat)}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+Now we can pass the \texttt{c14post} list to this function in order to
+create a matrix of calibrated date densities wherein the columns are
+each a single event and the rows refer to the density of a given
+calibrated date for a given year:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{c14_matrix <-}\StringTok{ }\KeywordTok{calSampleApprox}\NormalTok{(c14post,sample_date_range[}\DecValTok{1}\NormalTok{],sample_date_range[}\DecValTok{2}\NormalTok{],resolution)}
+\KeywordTok{head}\NormalTok{(c14_matrix[,}\DecValTok{1}\OperatorTok{:}\DecValTok{10}\NormalTok{])}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##      [,1] [,2] [,3] [,4] [,5] [,6] [,7]         [,8]         [,9] [,10]
+## [1,]    0    0    0    0    0    0    0 0.000000e+00 1.196930e-06     0
+## [2,]    0    0    0    0    0    0    0 0.000000e+00 1.527308e-06     0
+## [3,]    0    0    0    0    0    0    0 0.000000e+00 2.779789e-06     0
+## [4,]    0    0    0    0    0    0    0 0.000000e+00 5.980181e-06     0
+## [5,]    0    0    0    0    0    0    0 2.867499e-06 1.564840e-05     0
+## [6,]    0    0    0    0    0    0    0 5.033655e-06 2.568756e-05     0
+\end{verbatim}
+
+Then, we will build a data-frame to contain the RECE where each row
+corresponds to a single year in the grid and each column is going to be
+a single probable event-count sequence.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{Dates <-}\StringTok{ }\KeywordTok{seq}\NormalTok{(sample_date_range[}\DecValTok{1}\NormalTok{],sample_date_range[}\DecValTok{2}\NormalTok{],resolution)}
+\NormalTok{rece_sample <-}\StringTok{ }\KeywordTok{data.frame}\NormalTok{(}\DataTypeTok{Date=}\NormalTok{Dates)}
+\end{Highlighting}
+\end{Shaded}
+
+Finally, we iterate through a loop to build the RECE. Each iteration, we
+will sample each event in the \texttt{c14\_matrix} exactly once. The
+sampling is random and weighted by the calibrated date density---so more
+likely event dates will be sampled more frequently. Then, for each
+sample of event dates, we count the number of events occurring in each
+of the grid bins (i.e., every year between the earliest and latest dates
+covered by all of the calibrated distributions).
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ControlFlowTok{for}\NormalTok{(a }\ControlFlowTok{in} \DecValTok{1}\OperatorTok{:}\DecValTok{1000}\NormalTok{)\{}
+\NormalTok{    count_sample <-}\StringTok{ }\KeywordTok{apply}\NormalTok{(c14_matrix,}\DecValTok{2}\NormalTok{,}\ControlFlowTok{function}\NormalTok{(x)}\KeywordTok{sample}\NormalTok{(Dates,}\DataTypeTok{size=}\DecValTok{1}\NormalTok{,}\DataTypeTok{prob=}\NormalTok{x))}
+\NormalTok{    count_df <-}\StringTok{ }\KeywordTok{as.data.frame}\NormalTok{(}\KeywordTok{table}\NormalTok{(count_sample))}
+    \KeywordTok{names}\NormalTok{(count_df) <-}\StringTok{ }\KeywordTok{c}\NormalTok{(}\StringTok{"Date"}\NormalTok{,}\StringTok{"Count"}\NormalTok{)}
+\NormalTok{    rece_sample <-}\StringTok{ }\KeywordTok{merge}\NormalTok{(rece_sample,count_df,}\DataTypeTok{by=}\StringTok{"Date"}\NormalTok{,}\DataTypeTok{all=}\NormalTok{T)}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+Once this loop completes, the variable \texttt{rece\_sample} contains
+the RECE matrix. This matrix needs to be cleaned up a bit before we can
+use it, though. We need to set any NAs to zero (they reflect instances
+where a date was outside the sampled range of a given calibrated
+radiocarbon date density but inside the span of the RECE---these should
+be effectively 0 because the relevant densities would be extremely low
+for those dates). We can also relabel the columns with clearer names,
+and reverse the vertical order of the RECE so that time increases
+downward. This tidying up is coded like this:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{rece_sample <-}\StringTok{ }\KeywordTok{as.matrix}\NormalTok{(rece_sample[,}\OperatorTok{-}\DecValTok{1}\NormalTok{])}
+\NormalTok{rece_sample[}\KeywordTok{which}\NormalTok{(}\KeywordTok{is.na}\NormalTok{(rece_sample))] <-}\StringTok{ }\DecValTok{0}
+\KeywordTok{colnames}\NormalTok{(rece_sample) <-}\StringTok{ }\DecValTok{1}\OperatorTok{:}\DecValTok{1000}
+\NormalTok{rece_sample <-}\StringTok{ }\KeywordTok{as.data.frame}\NormalTok{(}\KeywordTok{cbind}\NormalTok{(Dates,rece_sample))}
+\NormalTok{rece_sample <-}\StringTok{ }\NormalTok{rece_sample[}\KeywordTok{with}\NormalTok{(rece_sample,}\KeywordTok{order}\NormalTok{(}\OperatorTok{-}\NormalTok{Dates)),]}
+\KeywordTok{head}\NormalTok{(rece_sample[,}\DecValTok{1}\OperatorTok{:}\DecValTok{10}\NormalTok{])}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##      Dates 1 2 3 4 5 6 7 8 9
+## 1398  6256 0 0 0 0 0 0 0 0 0
+## 1397  6255 0 0 0 0 0 0 0 0 0
+## 1396  6254 0 0 0 0 0 0 0 0 0
+## 1395  6253 0 0 0 0 0 0 0 0 0
+## 1394  6252 0 0 0 0 0 0 0 0 0
+## 1393  6251 0 0 0 0 0 0 0 0 0
+\end{verbatim}
+
+\emph{Nimble Model} We can now create and run the \texttt{nimble} model.
+As before, a \texttt{nimble} code object needs to be created. This
+object specifies a directed acyclic graph in which each node is variable
+that has been defined mathematically above (see the model specification
+at the beginning of this section). Since the core NB-model has been
+extended, there is now a top-level with hyperparameters (\(B\), \(B0\),
+\(sigB\), \(sigB0\)) and lower level containing individual regression
+parameters that ultimately define the distribution for the repsonse
+variable---the individual members of the RECE we just created. So, the
+\texttt{nimble} model is specified like this:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{nbCode <-}\StringTok{ }\KeywordTok{nimbleCode}\NormalTok{(\{}
+\NormalTok{   B }\OperatorTok{~}\StringTok{ }\KeywordTok{dnorm}\NormalTok{(}\DecValTok{0}\NormalTok{,}\DecValTok{100}\NormalTok{)}
+\NormalTok{   B0 }\OperatorTok{~}\StringTok{ }\KeywordTok{dnorm}\NormalTok{(}\DecValTok{0}\NormalTok{,}\DecValTok{100}\NormalTok{)}
+\NormalTok{   sigB }\OperatorTok{~}\StringTok{ }\KeywordTok{dunif}\NormalTok{(}\FloatTok{1e-10}\NormalTok{,}\DecValTok{10}\NormalTok{)}
+\NormalTok{   sigB0 }\OperatorTok{~}\StringTok{ }\KeywordTok{dunif}\NormalTok{(}\FloatTok{1e-10}\NormalTok{,}\DecValTok{10}\NormalTok{)}
+   \ControlFlowTok{for}\NormalTok{ (j }\ControlFlowTok{in} \DecValTok{1}\OperatorTok{:}\NormalTok{J) \{}
+\NormalTok{      b[j] }\OperatorTok{~}\StringTok{ }\KeywordTok{dnorm}\NormalTok{(}\DataTypeTok{mean=}\NormalTok{B,}\DataTypeTok{sd=}\NormalTok{sigB)}
+\NormalTok{      b0[j] }\OperatorTok{~}\StringTok{ }\KeywordTok{dnorm}\NormalTok{(}\DataTypeTok{mean=}\NormalTok{B0,}\DataTypeTok{sd=}\NormalTok{sigB0)}
+      \ControlFlowTok{for}\NormalTok{ (n }\ControlFlowTok{in} \DecValTok{1}\OperatorTok{:}\NormalTok{N)\{}
+\NormalTok{        p[n,j] }\OperatorTok{~}\StringTok{ }\KeywordTok{dunif}\NormalTok{(}\FloatTok{1e-10}\NormalTok{,}\DecValTok{1}\NormalTok{)}
+\NormalTok{        r[n,j] <-}\StringTok{ }\KeywordTok{exp}\NormalTok{(b0[j] }\OperatorTok{+}\StringTok{ }\NormalTok{X[n] }\OperatorTok{*}\StringTok{ }\NormalTok{b[j])}
+\NormalTok{        Y[n,j] }\OperatorTok{~}\StringTok{ }\KeywordTok{dnegbin}\NormalTok{(}\DataTypeTok{size=}\NormalTok{r[n,j],}\DataTypeTok{prob=}\NormalTok{p[n,j])}
+\NormalTok{      \}}
+\NormalTok{   \}}
+\NormalTok{\})}
+\end{Highlighting}
+\end{Shaded}
+
+Next, we can set the variables that will be fed into the model:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{Y <-}\StringTok{ }\KeywordTok{as.matrix}\NormalTok{(rece_sample[,}\DecValTok{2}\OperatorTok{:}\DecValTok{51}\NormalTok{])}
+\NormalTok{N <-}\StringTok{ }\KeywordTok{dim}\NormalTok{(Y)[}\DecValTok{1}\NormalTok{]}
+\NormalTok{J <-}\StringTok{ }\KeywordTok{dim}\NormalTok{(Y)[}\DecValTok{2}\NormalTok{]}
+\NormalTok{X <-}\StringTok{ }\DecValTok{0}\OperatorTok{:}\NormalTok{(N}\DecValTok{-1}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+Then, we can subsample the \texttt{Y} series for the sake of
+memory/computation
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{Nsub <-}\StringTok{ }\KeywordTok{seq}\NormalTok{(}\DecValTok{1}\NormalTok{,N,}\DecValTok{10}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+Now the \texttt{nimble} model object needs to be created (this includes
+set initial variable values):
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{nbData <-}\StringTok{ }\KeywordTok{list}\NormalTok{(}\DataTypeTok{Y=}\NormalTok{Y[Nsub,],}
+                \DataTypeTok{X=}\NormalTok{X[Nsub])}
+
+\NormalTok{nbConsts <-}\StringTok{ }\KeywordTok{list}\NormalTok{(}\DataTypeTok{N=}\KeywordTok{length}\NormalTok{(Nsub),}
+                    \DataTypeTok{J=}\NormalTok{J)}
+\NormalTok{nbInits <-}\StringTok{ }\KeywordTok{list}\NormalTok{(}\DataTypeTok{B=}\DecValTok{0}\NormalTok{,}
+                \DataTypeTok{B0=}\DecValTok{0}\NormalTok{,}
+                \DataTypeTok{b=}\KeywordTok{rep}\NormalTok{(}\DecValTok{0}\NormalTok{,J),}
+                \DataTypeTok{b0=}\KeywordTok{rep}\NormalTok{(}\DecValTok{0}\NormalTok{,J),}
+                \DataTypeTok{sigB=}\FloatTok{0.0001}\NormalTok{,}
+                \DataTypeTok{sigB0=}\FloatTok{0.0001}\NormalTok{)}
+
+\NormalTok{nbModel <-}\StringTok{ }\KeywordTok{nimbleModel}\NormalTok{(}\DataTypeTok{code=}\NormalTok{nbCode,}
+                        \DataTypeTok{data=}\NormalTok{nbData,}
+                        \DataTypeTok{inits=}\NormalTok{nbInits,}
+                        \DataTypeTok{constants=}\NormalTok{nbConsts)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## defining model...
+\end{verbatim}
+
+\begin{verbatim}
+## building model...
+\end{verbatim}
+
+\begin{verbatim}
+## setting data and initial values...
+\end{verbatim}
+
+\begin{verbatim}
+## running calculate on model (any error reports that follow may simply reflect missing values in model variables) ... 
+## checking model sizes and dimensions... This model is not fully initialized. This is not an error. To see which variables are not initialized, use model$initializeInfo(). For more information on model initialization, see help(modelInitialization).
+## model building finished.
+\end{verbatim}
+
+Then, we need to compile the model into C++ for faster runtimes:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{C_nbModel <-}\StringTok{ }\KeywordTok{compileNimble}\NormalTok{(nbModel, }\DataTypeTok{showCompilerOutput =} \OtherTok{FALSE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## compiling... this may take a minute. Use 'showCompilerOutput = TRUE' to see C++ compilation details.
+\end{verbatim}
+
+\begin{verbatim}
+## compilation finished.
+\end{verbatim}
+
+Configure the MCMC and samplers as before:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{nbModel_conf <-}\StringTok{ }\KeywordTok{configureMCMC}\NormalTok{(nbModel)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## ===== Monitors =====
+## thin = 1: B, B0, sigB, sigB0, p
+## ===== Samplers =====
+## RW sampler (7102)
+##   - sigB
+##   - sigB0
+##   - p[]  (7000 elements)
+##   - b[]  (50 elements)
+##   - b0[]  (50 elements)
+## conjugate sampler (2)
+##   - B
+##   - B0
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{nbModel_conf}\OperatorTok{$}\NormalTok{monitors <-}\StringTok{ }\KeywordTok{c}\NormalTok{(}\StringTok{"B"}\NormalTok{,}\StringTok{"B0"}\NormalTok{,}\StringTok{"sigB"}\NormalTok{,}\StringTok{"sigB0"}\NormalTok{)}
+\NormalTok{nbModel_conf}\OperatorTok{$}\KeywordTok{addMonitors2}\NormalTok{(}\KeywordTok{c}\NormalTok{(}\StringTok{"b"}\NormalTok{,}\StringTok{"b0"}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## thin = 1: B, B0, sigB, sigB0
+## thin2 = 1: b, b0
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{nbModel_conf}\OperatorTok{$}\KeywordTok{removeSamplers}\NormalTok{(}\KeywordTok{c}\NormalTok{(}\StringTok{"B"}\NormalTok{,}\StringTok{"B0"}\NormalTok{,}\StringTok{"b"}\NormalTok{,}\StringTok{"b0"}\NormalTok{,}\StringTok{"sigB"}\NormalTok{,}\StringTok{"sigB0"}\NormalTok{))}
+\NormalTok{nbModel_conf}\OperatorTok{$}\KeywordTok{addSampler}\NormalTok{(}\DataTypeTok{target=}\KeywordTok{c}\NormalTok{(}\StringTok{"B"}\NormalTok{,}\StringTok{"B0"}\NormalTok{,}\StringTok{"sigB"}\NormalTok{,}\StringTok{"sigB0"}\NormalTok{),}\DataTypeTok{type=}\StringTok{"AF_slice"}\NormalTok{)}
+\ControlFlowTok{for}\NormalTok{(j }\ControlFlowTok{in} \DecValTok{1}\OperatorTok{:}\NormalTok{J)\{}
+\NormalTok{   nbModel_conf}\OperatorTok{$}\KeywordTok{addSampler}\NormalTok{(}\DataTypeTok{target=}\KeywordTok{c}\NormalTok{(}\KeywordTok{paste}\NormalTok{(}\StringTok{"b["}\NormalTok{,j,}\StringTok{"]"}\NormalTok{,}\DataTypeTok{sep=}\StringTok{""}\NormalTok{),}\KeywordTok{paste}\NormalTok{(}\StringTok{"b0["}\NormalTok{,j,}\StringTok{"]"}\NormalTok{,}\DataTypeTok{sep=}\StringTok{""}\NormalTok{)),}\DataTypeTok{type=}\StringTok{"AF_slice"}\NormalTok{)}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+Next, we build and compile the MCMC:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{nbModelMCMC <-}\StringTok{ }\KeywordTok{buildMCMC}\NormalTok{(nbModel_conf)}
+\NormalTok{C_nbModelMCMC <-}\StringTok{ }\KeywordTok{compileNimble}\NormalTok{(nbModelMCMC,}\DataTypeTok{project=}\NormalTok{nbModel)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## compiling... this may take a minute. Use 'showCompilerOutput = TRUE' to see C++ compilation details.
+\end{verbatim}
+
+\begin{verbatim}
+## compilation finished.
+\end{verbatim}
+
+Then we set the number of iterations for the MCMC and the random seed:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{niter <-}\StringTok{ }\DecValTok{100}
+\KeywordTok{set.seed}\NormalTok{(}\DecValTok{1}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+It should be noted that the actual number of iterations needed scales in
+some way with \texttt{N} and \texttt{J} and even after subsetting as
+above (\texttt{Nsub}) getting good, stable, unbiased samples of the
+relevant model posteriors required hundreds of thousands of
+iterations---this replication document only involved \(100\) for
+demonstrative purposes.
+
+And, finally, we run the MCMC and save the chains to the
+\texttt{samples} variable:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{samples <-}\StringTok{ }\KeywordTok{runMCMC}\NormalTok{(C_nbModelMCMC, }\DataTypeTok{niter=}\NormalTok{niter)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## running chain 1...
+\end{verbatim}
+
+\begin{verbatim}
+## |-------------|-------------|-------------|-------------|
+## |-------------------------------------------------------|
+\end{verbatim}
+
+After another long wait for the simulation to finish, the variable
+\texttt{samples} will be a list. The list contains two elemenets, each
+of which are a matrix with MCMC chains in them. The columns of the
+matrix contain the monitored model variables and the rows contain values
+of the simulation for each iteration. Given the specification set out
+above, the first list element of \texttt{samples}
+(\texttt{samples\$samples}) contains the matrix of MCMC chains for the
+variables \texttt{B0}, \texttt{B}, \texttt{sigB0}, and \texttt{sigB},
+while the second element (\texttt{samples\$samples2}) contains the
+matrix of MCMC chains for the variables in the lower-level regressions.
+We did not include a monitor this time for a \texttt{y} variable that
+could then be used to estimate posterior credible intervals for the
+lower-level regressions, but those could be included if needed.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{head}\NormalTok{(samples}\OperatorTok{$}\NormalTok{samples[,}\KeywordTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{,}\DecValTok{2}\NormalTok{)])}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##                  B            B0
+## [1,]  1.454025e-05 -3.592547e-06
+## [2,] -2.179487e-04 -3.624492e-06
+## [3,] -1.833848e-04 -5.211117e-06
+## [4,] -1.779261e-04  2.006050e-06
+## [5,] -1.904558e-04 -1.313173e-05
+## [6,] -2.137408e-04 -2.146007e-05
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{head}\NormalTok{(samples}\OperatorTok{$}\NormalTok{samples2[,}\KeywordTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{,}\DecValTok{2}\NormalTok{)])}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##               b[1]          b[2]
+## [1,]  4.442984e-05 -0.0003226310
+## [2,] -3.426138e-04 -0.0003359049
+## [3,] -1.386589e-04 -0.0002360006
+## [4,] -1.343145e-04 -0.0001895962
+## [5,] -6.871484e-05 -0.0001583567
+## [6,] -3.426653e-04 -0.0004124213
+\end{verbatim}
+
+\end{document}

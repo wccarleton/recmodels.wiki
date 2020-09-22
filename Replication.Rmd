@@ -1,8 +1,6 @@
 ---
 title: "Radiocarbon-dated Event Count Model Replication Document"
-output:
-    md_document:
-        variant: markdown_github
+output: pdf_document
 ---
 
 The code below replicates two of the analyses described in "[Evaluating Bayesian Radiocarbon-dated Event-Count [REC] Models for the study of long-term human and environmental processeses](https://osf.io/preprints/socarxiv/mvt3b/)." The first analysis involves reponse data (event-counts based on randomly generated dates in years BP) that have no chronological error while the second involves a full multi-level model for the same data with chronological uncertainty. All other analyses described in the paper just referenced can be run using the same general process.
