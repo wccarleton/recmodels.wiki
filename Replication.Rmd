@@ -66,7 +66,7 @@ ggplot(data=event_counts) +
 ## Nimble Model
 As desceribed in the paper, the proposed model is based on a Negative-Binomial regression. That core model has the following form:
 
-![Short Model](https://github.com/wccarleton/hirecm/wiki/Assets/latext_math_rec.svg)
+![Short Model](./Assets/latext_math_rec.png)
 
 The parameter $r$ in the second equation is the regression function and we are trying to estimate $\beta$, which we set above to $0.004$. To estimate the model's parameters, we will use the R package [Nimble](https://r-nimble.org/)---a package for writing Bayesian models and estimating their parameters with MCMC. I suggest you read through the documentation on that project's website since this is not intended to be a tutorial.
 
@@ -135,7 +135,7 @@ In particular, we want to add a set of MCMC monitors for the `y` variable, which
 nbModel_conf$addMonitors2(c("y"))
 ```
 
-We also want to change the samplers in the MCMC. It has been found that using a more advanced sampler is better for models that have parameters that are correlated. This is generally going to be the case in many regression models because the terms in the regression can potentially trade off to get similar results (a bigger intercept can compensate for a smaller covariate regression coefficient). Correlated parameters can lead to really inefficient sampling and for some models this can mean the MCMC never seems to converge on stable posterior estimates even after very large numbers if iterations. So, it's a good idea to group parameters that are likely to be correlated. `Nimble` would do this automatically with some parameters (like regression coefficients including an intercept term) if they have been declared in a certain way. In this code, however, we declared regression parameters above individually and have to group them manually. The `Nimble` team have found that an adaptive factor slice sampler can drastically improve sampling for correlated parameters, so we will use it here. (Note that the samplers for relevant parameters have to be removed first because `Nimble` automatically sets up samplers when the MCMC is configured)
+We also want to change the samplers in the MCMC. It has been found that using a more advanced sampler is better for models that have parameters that are correlated. This is generally going to be the case in many regression models because the terms in the regression can potentially trade off to get similar results (a bigger intercept can compensate for a smaller covariate regression coefficient). Correlated parameters can lead to really inefficient sampling and for some models this can mean the MCMC never seems to converge on stable posterior estimates even after very large numbers of iterations. So, it's a good idea to group parameters that are likely to be correlated. `Nimble` would do this automatically with some parameters (like regression coefficients including an intercept term) if they have been declared in a certain way. In this code, however, we declared regression parameters above individually and have to group them manually. The `Nimble` team have found that an adaptive factor slice sampler can drastically improve sampling for correlated parameters, so we will use it here. (Note that the samplers for relevant parameters have to be removed first because `Nimble` automatically sets up samplers when the MCMC is configured)
 
 ```{r}
 nbModel_conf$removeSamplers(c("B","B0"))
@@ -178,7 +178,7 @@ Up to this point, the model is just a variant of Bayesian Negative-Binomial (NB)
 
 First, we adjust the NB-regression model by adding a level to it---essentially, just creating probability models for the regression coefficients. The new model is then structured as follows:
 
-![Short Model](https://github.com/wccarleton/hirecm/wiki/Assets/latext_math_rec_2.svg)
+![Long Model](./Assets/latext_math_rec_2.png)
 
 As you can see, the model now has two levels. At the top level (bottom few equations) there are probability models describing the distributions of hyperparameters. These hyperparameters are the regression parameters we want to estimate while accounting for chronological uncertainty in individual event times. The lower level (top few equations) contains regression models for each of `j` probable event-count sequences. These sequences will come from the RECE, but we first have to turn the sample of dates created in the first section above into calibrated radiocarbon dates.
 
